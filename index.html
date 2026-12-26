@@ -3,187 +3,399 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Imani Chama — Loans & Savings</title>
+  <title>Imani Chama</title>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
-    :root { --bg:#0f172a; --card:#1e293b; --text:#f8fafc; --muted:#94a3b8; --ok:#22c55e; --no:#ef4444; --border:#334155; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:system-ui,sans-serif; background:var(--bg); color:var(--text); padding:14px; }
-    .top { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; align-items:center; }
-    button { font:inherit; border:1px solid var(--border); background:var(--card); color:var(--text); border-radius:8px; padding:9px 14px; cursor:pointer; touch-action:manipulation; }
-    button.active { background:var(--ok); color:#052e16; border-color:var(--ok); font-weight:700; }
-    .small { padding:7px 10px; font-size:0.85rem; }
-    .card { background:var(--card); border:1px solid var(--border); border-radius:10px; overflow-x:auto; }
-    table { width:100%; border-collapse:collapse; font-size:0.9rem; }
-    th, td { padding:9px 8px; border-bottom:1px solid var(--border); text-align:left; }
-    th { color:var(--muted); font-size:0.78rem; }
-    .mark { width:38px; height:32px; padding:0; font-weight:800; }
-    .mark.ok { background:rgba(34,197,94,.2); color:#86efac; border-color:var(--ok); }
-    .mark.no { background:rgba(239,68,68,.2); color:#fca5a5; border-color:var(--no); }
-    .hidden { display:none; }
-    .note { color:var(--muted); font-size:0.8rem; margin-top:10px; }
+    :root {
+      --bg: #0b1220;
+      --panel: #131c2e;
+      --panel-2: #1b2740;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --ok: #22c55e;
+      --no: #ef4444;
+      --scan: #f59e0b;
+      --line: #2a3958;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 56px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+      padding: 10px 12px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    button, input, textarea {
+      font: inherit;
+      color: var(--text);
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 12px;
+    }
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      touch-action: manipulation;
+    }
+    .btn-scan { background: var(--scan); color: #1a1200; border-color: var(--scan); }
+    .tab.active { background: var(--ok); color: #052e16; border-color: var(--ok); }
+    main { max-width: 960px; margin: 12px auto; padding: 0 12px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+    .toolbar input { flex: 1; min-width: 150px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+    th { color: var(--muted); font-size: 0.78rem; }
+    .toggle {
+      width: 44px;
+      height: 36px;
+      padding: 0;
+      font-size: 1.05rem;
+      border-radius: 8px;
+    }
+    .toggle.ok { background: rgba(34, 197, 94, 0.2); color: #86efac; border-color: var(--ok); }
+    .toggle.no { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border-color: var(--no); }
+    .mini { padding: 6px 9px; font-size: 0.8rem; }
+    .hidden { display: none; }
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 40;
+    }
+    .modal.open { display: flex; }
+    .sheet {
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .sheet-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .preview { width: 100%; max-height: 190px; object-fit: contain; border-radius: 8px; margin: 8px 0; background: #070c16; }
+    .status { color: var(--muted); font-size: 0.84rem; margin: 8px 0; }
   </style>
 </head>
 <body>
-  <div class="top">
-    <button type="button" class="active" data-tab="savings">Savings (✓ / ✕)</button>
-    <button type="button" data-tab="loans">Loans</button>
-    <button type="button" class="small" id="btnExport">Export</button>
-    <button type="button" class="small" id="btnImport">Import</button>
-    <input type="file" id="fileInput" accept=".json" class="hidden" />
+  <header>
+    <button type="button" class="btn-scan" id="openScan">Scan Photo</button>
+    <button type="button" class="tab active" data-view="savings">Savings (✓/✕)</button>
+    <button type="button" class="tab" data-view="loans">Loans</button>
+    <button type="button" id="exportBtn">Export</button>
+    <button type="button" id="importBtn">Import</button>
+    <input type="file" id="importFile" accept=".json" class="hidden" />
+  </header>
+
+  <main>
+    <section id="view-savings" class="card">
+      <div class="toolbar">
+        <input id="savSearch" placeholder="Search member..." />
+        <button type="button" class="mini" id="addMemberBtn">+ Member</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Member</th><th>Paid</th></tr></thead>
+          <tbody id="savRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="view-loans" class="card hidden">
+      <div class="toolbar">
+        <input id="loanSearch" placeholder="Search loan..." />
+        <button type="button" class="mini" id="addLoanBtn">+ Loan</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Member</th><th>Borrowed</th><th>Paid</th><th>Balance</th><th>Date</th><th></th></tr></thead>
+          <tbody id="loanRows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal" id="scanModal">
+    <div class="sheet">
+      <div class="sheet-top">
+        <strong>Scan Photo → Auto-Update</strong>
+        <button type="button" class="mini" id="closeScan">Close</button>
+      </div>
+      <input type="file" id="photoInput" accept="image/*" capture="environment" style="width:100%" />
+      <img id="photoPreview" class="preview hidden" alt="Preview" />
+      <div class="status" id="scanStatus">Choose or take a photo. OCR reads text when online; review lines before applying.</div>
+      <textarea id="scanText" rows="5" style="width:100%" placeholder="Scanned lines appear here (or paste lines to test)..."></textarea>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn-scan" id="applyScan">Auto-Update Now</button>
+        <button type="button" class="mini" id="clearScan">Clear</button>
+      </div>
+    </div>
   </div>
 
-  <section id="tab-savings" class="card">
-    <table>
-      <thead><tr><th>#</th><th>Member</th><th>Paid</th></tr></thead>
-      <tbody id="savingsRows"></tbody>
-    </table>
-  </section>
-
-  <section id="tab-loans" class="card hidden">
-    <table>
-      <thead><tr><th>Member</th><th>Borrowed</th><th>Balance</th></tr></thead>
-      <tbody id="loanRows"></tbody>
-    </table>
-  </section>
-
-  <div class="note">Saved locally in this browser. Unreadable/cropped book rows were left for your final check.</div>
-
   <script>
-    const KEY = 'imani_chama_final_v1';
+    const STORAGE_KEY = 'imani_chama_fresh_v1';
 
-    const SAVINGS_MEMBERS = [
-      'USA', 'Mwangi Ndung\'u', 'Sammy Mali', 'Gacheri',
-      'Isaac Mbuthia', 'Machiri', 'Shobel', 'Kabola', 'Waigayo', 'John Chege',
-      'Mama Ndurgu', 'Murgai', 'James Mburu', 'Kiiru', 'Masikonde', 'Mwangi Tumuti',
-      'Joseph Kinyanjui', 'Peter Mauche', 'Mrs Nderitu', 'Bob', 'Mrs Wahome',
-      'Wachira Tumuti', 'Chairman Mwangi', 'Kanake', 'Muthua', 'Wanjau', 'Maahu',
-      'Maina Kahiro', 'Charles Fundi', 'Simon Githeka', 'Mama Kangethe', 'Kuria',
-      'Kanja', 'Paty Ndeguda', 'Muchai', 'Ndichu', 'Pst Mbugua', 'KAB', 'David Njeru'
+    const SEED_MEMBERS = [
+      'USA', 'Mwangi Ndung\'u', 'Sammy Mali', 'Gacheri', 'Isaac Mbuthia', 'Machiri',
+      'Shobel', 'Kabola', 'Waigayo', 'John Chege', 'Mama Ndurgu', 'Murgai',
+      'James Mburu', 'Kiiru', 'Masikonde', 'Mwangi Tumuti', 'Joseph Kinyanjui',
+      'Peter Mauche', 'Mrs Nderitu', 'Bob', 'Mrs Wahome', 'Wachira Tumuti',
+      'Chairman Mwangi', 'Kanake', 'Muthua', 'Wanjau', 'Maahu', 'Maina Kahiro',
+      'Charles Fundi', 'Simon Githeka', 'Mama Kangethe', 'Kuria', 'Kanja',
+      'Paty Ndeguda', 'Muchai', 'Ndichu', 'Pst Mbugua', 'KAB', 'David Njeru'
     ];
 
-    // [Member, Borrowed (KES), Balance (KES)] — verified from readable entries; verify faint/cropped rows
-    const LOANS = [
-      ['Kuria (25/10)', 80000, 0],
-      ['Ndichu', 100000, 100000],
-      ['Maahu', 30000, 30000],
-      ['Mama Kangothe', 100000, 100000],
-      ['Murgai (4/11)', 100000, 100000],
-      ['Mwangi Joseph (18/11)', 70000, 70000],
-      ['Mama Ndurgu', 100000, 100000],
-      ['Wanjau (27/11)', 100000, 100000],
-      ['Muthua', 100000, 100000],
-      ['Pst Mbugua (2/12)', 100000, 100000],
-      ['Kiiru (2/12)', 100000, 100000],
-      ['Gacheri', 100000, 100000],
-      ['Simon (10/12)', 100000, 100000],
-      ['Kinyanjui (10/12)', 100000, 100000],
-      ['Wachira Tumuti', 50000, 50000],
-      ['Kuria (22/12)', 80000, 80000],
-      ['Sammy Mali', 100000, 0],
-      ['Waigayo (2/6)', 60000, 0],
-      ['Isaac Mbugua', 100000, 0],
-      ['James Mburu (4/6)', 100000, 0],
-      ['Mama Kangethe', 80000, 0],
-      ['Masikonde (24/6)', 70000, 0],
-      ['Joseph Mwangi', 70000, 0],
-      ['Ngahu', 30000, 0],
-      ['Kanake', 100000, 0],
-      ['Wanjau (2/7)', 100000, 0],
-      ['Wachira', 100000, 0],
-      ['Kiiru (4/8)', 80000, 0],
-      ['Murgai (4/8)', 60000, 0],
-      ['Simon (5/8)', 100000, 0],
-      ['Mauche', 100000, 0],
-      ['Kinyanjui (5/8)', 100000, 0],
-      ['Sammy Kiiru', 60000, 0],
-      ['Waigayo (25/8)', 80000, 80000],
-      ['Lucy Wangare', 100000, 33000],
-      ['Machiri', 100000, 75000],
-      ['John Chege', 100000, 75000],
-      ['Njeru', 100000, 100000],
-      ['Kim KAB', 100000, 50000],
-      ['Muchai', 100000, 50000],
-      ['James Mburu (22/9)', 100000, 67400],
-      ['Masikonde (22/9)', 100000, 65000],
-      ['Chairman Mwangi', 100000, 75000]
+    const SEED_LOANS = [
+      { id: 'l1', member: 'Kuria', borrowed: 80000, paid: 0, date: '2026-10-25' },
+      { id: 'l2', member: 'Ndichu', borrowed: 100000, paid: 0, date: '2026-10-27' },
+      { id: 'l3', member: 'Maahu', borrowed: 30000, paid: 0, date: '2026-10-16' },
+      { id: 'l4', member: 'Mama Kangothe', borrowed: 100000, paid: 0, date: '2026-11-02' },
+      { id: 'l5', member: 'Murgai', borrowed: 100000, paid: 0, date: '2026-11-04' },
+      { id: 'l6', member: 'Mwangi Joseph', borrowed: 70000, paid: 0, date: '2026-11-18' },
+      { id: 'l7', member: 'Mama Ndurgu', borrowed: 100000, paid: 0, date: '2026-11-18' },
+      { id: 'l8', member: 'Wanjau', borrowed: 100000, paid: 0, date: '2026-11-27' },
+      { id: 'l9', member: 'Muthua', borrowed: 100000, paid: 0, date: '2026-12-02' },
+      { id: 'l10', member: 'Pst Mbugua', borrowed: 100000, paid: 0, date: '2026-12-02' },
+      { id: 'l11', member: 'Kiiru', borrowed: 100000, paid: 0, date: '2026-12-02' },
+      { id: 'l12', member: 'Gacheri', borrowed: 100000, paid: 0, date: '2026-12-10' },
+      { id: 'l13', member: 'Simon', borrowed: 100000, paid: 0, date: '2026-12-10' },
+      { id: 'l14', member: 'Kinyanjui', borrowed: 100000, paid: 0, date: '2026-12-10' },
+      { id: 'l15', member: 'Wachira Tumuti', borrowed: 50000, paid: 0, date: '2026-12-09' },
+      { id: 'l16', member: 'Kuria', borrowed: 80000, paid: 0, date: '2026-12-22' },
+      { id: 'l17', member: 'Sammy Mali', borrowed: 100000, paid: 100000, date: '2026-05-19' },
+      { id: 'l18', member: 'Waigayo', borrowed: 60000, paid: 60000, date: '2026-06-02' },
+      { id: 'l19', member: 'Lucy Wangare', borrowed: 100000, paid: 67000, date: '2026-08-26' },
+      { id: 'l20', member: 'Machiri', borrowed: 100000, paid: 25000, date: '2026-09-04' },
+      { id: 'l21', member: 'John Chege', borrowed: 100000, paid: 25000, date: '2026-09-04' },
+      { id: 'l22', member: 'Kim KAB', borrowed: 100000, paid: 50000, date: '2026-09-09' },
+      { id: 'l23', member: 'Muchai', borrowed: 100000, paid: 50000, date: '2026-09-17' },
+      { id: 'l24', member: 'James Mburu', borrowed: 100000, paid: 32600, date: '2026-09-22' },
+      { id: 'l25', member: 'Masikonde', borrowed: 100000, paid: 35000, date: '2026-09-22' },
+      { id: 'l26', member: 'Chairman Mwangi', borrowed: 100000, paid: 25000, date: '2026-09-22' }
     ];
 
-    let paidMap = {};
+    let data = {
+      savings: Object.fromEntries(SEED_MEMBERS.map(n => [n, false])),
+      loans: SEED_LOANS.map(x => ({ ...x }))
+    };
+
     try {
-      const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
-      if (saved && typeof saved === 'object') paidMap = saved;
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (saved && saved.savings && Array.isArray(saved.loans)) data = saved;
     } catch (_) {}
 
+    const save = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (_) {} };
     const fmt = n => Number(n || 0).toLocaleString('en-KE');
-    const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
-    function savePaid() {
-      try { localStorage.setItem(KEY, JSON.stringify(paidMap)); } catch (_) {}
-    }
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 
     function render() {
-      document.getElementById('savingsRows').innerHTML = SAVINGS_MEMBERS.map((name, i) => {
-        const paid = Boolean(paidMap[name]);
+      const sq = (document.getElementById('savSearch').value || '').toLowerCase().trim();
+      const names = Object.keys(data.savings).filter(n => !sq || n.toLowerCase().includes(sq));
+      document.getElementById('savRows').innerHTML = names.map((name, i) => {
+        const paid = Boolean(data.savings[name]);
         return `<tr>
           <td>${i + 1}</td>
           <td>${esc(name)}</td>
-          <td><button type="button" class="mark ${paid ? 'ok' : 'no'}" data-name="${esc(name)}">${paid ? '✓' : '✕'}</button></td>
+          <td><button type="button" class="toggle ${paid ? 'ok' : 'no'}" data-sav="${esc(name)}">${paid ? '✓' : '✕'}</button></td>
         </tr>`;
       }).join('');
 
-      document.getElementById('loanRows').innerHTML = LOANS.map(([name, borrowed, balance]) => `
-        <tr>
-          <td>${esc(name)}</td>
-          <td>KES ${fmt(borrowed)}</td>
-          <td>KES ${fmt(balance)}</td>
-        </tr>
-      `).join('');
+      const lq = (document.getElementById('loanSearch').value || '').toLowerCase().trim();
+      const rows = data.loans.filter(l => !lq || l.member.toLowerCase().includes(lq));
+      document.getElementById('loanRows').innerHTML = rows.map(l => {
+        const bal = Math.max(0, Number(l.borrowed || 0) - Number(l.paid || 0));
+        return `<tr>
+          <td>${esc(l.member)}</td>
+          <td>${fmt(l.borrowed)}</td>
+          <td>${fmt(l.paid)}</td>
+          <td><strong>${fmt(bal)}</strong></td>
+          <td>${esc(l.date || '-')}</td>
+          <td>${bal > 0 ? `<button type="button" class="mini" data-pay="${esc(l.id)}">Pay</button>` : 'Cleared'}</td>
+        </tr>`;
+      }).join('');
     }
 
-    document.querySelectorAll('.top button[data-tab]').forEach(btn => {
+    document.querySelectorAll('.tab').forEach(btn => {
       btn.addEventListener('click', () => {
-        const tab = btn.dataset.tab;
-        document.querySelectorAll('.top button[data-tab]').forEach(b => b.classList.toggle('active', b === btn));
-        document.getElementById('tab-savings').classList.toggle('hidden', tab !== 'savings');
-        document.getElementById('tab-loans').classList.toggle('hidden', tab !== 'loans');
+        const view = btn.dataset.view;
+        document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b === btn));
+        document.getElementById('view-savings').classList.toggle('hidden', view !== 'savings');
+        document.getElementById('view-loans').classList.toggle('hidden', view !== 'loans');
       });
     });
 
-    document.getElementById('savingsRows').addEventListener('click', e => {
-      const btn = e.target.closest('[data-name]');
+    document.getElementById('savSearch').addEventListener('input', render);
+    document.getElementById('loanSearch').addEventListener('input', render);
+
+    document.getElementById('savRows').addEventListener('click', e => {
+      const btn = e.target.closest('[data-sav]');
       if (!btn) return;
-      const name = btn.dataset.name;
-      paidMap[name] = !paidMap[name];
-      savePaid();
+      const name = btn.dataset.sav;
+      data.savings[name] = !data.savings[name];
+      save();
       render();
     });
 
-    document.getElementById('btnExport').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify({ paidMap, loans: LOANS }, null, 2)], { type: 'application/json' });
+    document.getElementById('loanRows').addEventListener('click', e => {
+      const btn = e.target.closest('[data-pay]');
+      if (!btn) return;
+      const loan = data.loans.find(l => l.id === btn.dataset.pay);
+      if (!loan) return;
+      const bal = Math.max(0, loan.borrowed - loan.paid);
+      const amt = Number(prompt(`Balance: ${fmt(bal)}. Payment amount:`, String(bal)) || 0);
+      if (amt > 0) {
+        loan.paid = Math.min(loan.borrowed, loan.paid + amt);
+        loan.date = new Date().toISOString().slice(0, 10);
+        save();
+        render();
+      }
+    });
+
+    document.getElementById('addMemberBtn').addEventListener('click', () => {
+      const name = (prompt('Member name:') || '').trim();
+      if (!name) return;
+      if (!(name in data.savings)) data.savings[name] = false;
+      save();
+      render();
+    });
+
+    document.getElementById('addLoanBtn').addEventListener('click', () => {
+      const member = (prompt('Member name:') || '').trim();
+      if (!member) return;
+      const borrowed = Number(prompt('Borrowed amount (KES):') || 0);
+      if (borrowed <= 0) return;
+      const paid = Number(prompt('Paid so far (KES):', '0') || 0);
+      const date = (prompt('Date (YYYY-MM-DD):', new Date().toISOString().slice(0, 10)) || '').trim();
+      data.loans.unshift({ id: 'l_' + Date.now(), member, borrowed, paid, date });
+      save();
+      render();
+    });
+
+    const scanModal = document.getElementById('scanModal');
+    document.getElementById('openScan').addEventListener('click', () => scanModal.classList.add('open'));
+    document.getElementById('closeScan').addEventListener('click', () => scanModal.classList.remove('open'));
+    document.getElementById('clearScan').addEventListener('click', () => {
+      document.getElementById('scanText').value = '';
+      document.getElementById('photoPreview').classList.add('hidden');
+      document.getElementById('scanStatus').textContent = 'Cleared.';
+    });
+
+    document.getElementById('photoInput').addEventListener('change', async e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const prev = document.getElementById('photoPreview');
+      prev.src = URL.createObjectURL(file);
+      prev.classList.remove('hidden');
+      const status = document.getElementById('scanStatus');
+      if (!window.Tesseract) {
+        status.textContent = 'OCR failed to load — check internet or paste lines manually.';
+        return;
+      }
+      status.textContent = 'Scanning photo...';
+      try {
+        const res = await Tesseract.recognize(file, 'eng');
+        document.getElementById('scanText').value = res.data.text || '';
+        status.textContent = 'Scan finished. Tap Auto-Update Now.';
+      } catch (_) {
+        status.textContent = 'Could not read photo — paste lines manually.';
+      }
+    });
+
+    document.getElementById('applyScan').addEventListener('click', () => {
+      const lines = (document.getElementById('scanText').value || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      const today = new Date().toISOString().slice(0, 10);
+      let savUpdated = 0;
+      let loansAdded = 0;
+
+      for (const line of lines) {
+        const lower = line.toLowerCase();
+        const numMatch = line.match(/(\d[\d,\s]*)(?:k)?/i);
+        const amt = numMatch ? Number(numMatch[1].replace(/[,\s]/g, '')) * (/k\b/i.test(line) ? 1000 : 1) : 0;
+        const namePart = line.replace(/[✓✕xX\d,kK\/-]+/g, ' ').replace(/\b(loan|paid|cleared|bal|balance)\b/gi, '').trim();
+        if (!namePart) continue;
+
+        const match = Object.keys(data.savings).find(n =>
+          n.toLowerCase().includes(namePart.toLowerCase()) || namePart.toLowerCase().includes(n.toLowerCase())
+        );
+
+        if (/loan|borrow|bal/i.test(lower) || amt >= 10000) {
+          data.loans.unshift({
+            id: 'l_scan_' + Date.now() + '_' + loansAdded,
+            member: match || namePart,
+            borrowed: amt,
+            paid: /cleared/i.test(lower) ? amt : 0,
+            date: today
+          });
+          loansAdded++;
+        } else {
+          const target = match || namePart;
+          data.savings[target] = !(/[✕x]\s*$/i.test(line) || /unpaid|not paid/i.test(lower));
+          savUpdated++;
+        }
+      }
+
+      save();
+      render();
+      document.getElementById('scanStatus').textContent = `Updated ${savUpdated} savings and added ${loansAdded} loan(s).`;
+    });
+
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'imani-chama-savings.json';
+      a.download = 'imani-chama.json';
       a.click();
       URL.revokeObjectURL(url);
     });
 
-    document.getElementById('btnImport').addEventListener('click', () => document.getElementById('fileInput').click());
-    document.getElementById('fileInput').addEventListener('change', e => {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      const r = new FileReader();
-      r.onload = () => {
+    document.getElementById('importBtn').addEventListener('click', () => document.getElementById('importFile').click());
+    document.getElementById('importFile').addEventListener('change', e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
         try {
-          const data = JSON.parse(String(r.result));
-          if (data && data.paidMap && typeof data.paidMap === 'object') {
-            paidMap = data.paidMap;
-            savePaid();
+          const parsed = JSON.parse(String(reader.result));
+          if (parsed && parsed.savings && Array.isArray(parsed.loans)) {
+            data = parsed;
+            save();
             render();
           }
         } catch (_) {}
       };
-      r.readAsText(f);
+      reader.readAsText(file);
     });
 
     render();
@@ -195,187 +407,399 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Imani Chama — Loans & Savings</title>
+  <title>Imani Chama</title>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
-    :root { --bg:#0f172a; --card:#1e293b; --text:#f8fafc; --muted:#94a3b8; --ok:#22c55e; --no:#ef4444; --border:#334155; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:system-ui,sans-serif; background:var(--bg); color:var(--text); padding:14px; }
-    .top { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; align-items:center; }
-    button { font:inherit; border:1px solid var(--border); background:var(--card); color:var(--text); border-radius:8px; padding:9px 14px; cursor:pointer; touch-action:manipulation; }
-    button.active { background:var(--ok); color:#052e16; border-color:var(--ok); font-weight:700; }
-    .small { padding:7px 10px; font-size:0.85rem; }
-    .card { background:var(--card); border:1px solid var(--border); border-radius:10px; overflow-x:auto; }
-    table { width:100%; border-collapse:collapse; font-size:0.9rem; }
-    th, td { padding:9px 8px; border-bottom:1px solid var(--border); text-align:left; }
-    th { color:var(--muted); font-size:0.78rem; }
-    .mark { width:38px; height:32px; padding:0; font-weight:800; }
-    .mark.ok { background:rgba(34,197,94,.2); color:#86efac; border-color:var(--ok); }
-    .mark.no { background:rgba(239,68,68,.2); color:#fca5a5; border-color:var(--no); }
-    .hidden { display:none; }
-    .note { color:var(--muted); font-size:0.8rem; margin-top:10px; }
+    :root {
+      --bg: #0b1220;
+      --panel: #131c2e;
+      --panel-2: #1b2740;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --ok: #22c55e;
+      --no: #ef4444;
+      --scan: #f59e0b;
+      --line: #2a3958;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 56px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+      padding: 10px 12px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    button, input, textarea {
+      font: inherit;
+      color: var(--text);
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 12px;
+    }
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      touch-action: manipulation;
+    }
+    .btn-scan { background: var(--scan); color: #1a1200; border-color: var(--scan); }
+    .tab.active { background: var(--ok); color: #052e16; border-color: var(--ok); }
+    main { max-width: 960px; margin: 12px auto; padding: 0 12px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+    .toolbar input { flex: 1; min-width: 150px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+    th { color: var(--muted); font-size: 0.78rem; }
+    .toggle {
+      width: 44px;
+      height: 36px;
+      padding: 0;
+      font-size: 1.05rem;
+      border-radius: 8px;
+    }
+    .toggle.ok { background: rgba(34, 197, 94, 0.2); color: #86efac; border-color: var(--ok); }
+    .toggle.no { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border-color: var(--no); }
+    .mini { padding: 6px 9px; font-size: 0.8rem; }
+    .hidden { display: none; }
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 40;
+    }
+    .modal.open { display: flex; }
+    .sheet {
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .sheet-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .preview { width: 100%; max-height: 190px; object-fit: contain; border-radius: 8px; margin: 8px 0; background: #070c16; }
+    .status { color: var(--muted); font-size: 0.84rem; margin: 8px 0; }
   </style>
 </head>
 <body>
-  <div class="top">
-    <button type="button" class="active" data-tab="savings">Savings (✓ / ✕)</button>
-    <button type="button" data-tab="loans">Loans</button>
-    <button type="button" class="small" id="btnExport">Export</button>
-    <button type="button" class="small" id="btnImport">Import</button>
-    <input type="file" id="fileInput" accept=".json" class="hidden" />
+  <header>
+    <button type="button" class="btn-scan" id="openScan">Scan Photo</button>
+    <button type="button" class="tab active" data-view="savings">Savings (✓/✕)</button>
+    <button type="button" class="tab" data-view="loans">Loans</button>
+    <button type="button" id="exportBtn">Export</button>
+    <button type="button" id="importBtn">Import</button>
+    <input type="file" id="importFile" accept=".json" class="hidden" />
+  </header>
+
+  <main>
+    <section id="view-savings" class="card">
+      <div class="toolbar">
+        <input id="savSearch" placeholder="Search member..." />
+        <button type="button" class="mini" id="addMemberBtn">+ Member</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Member</th><th>Paid</th></tr></thead>
+          <tbody id="savRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="view-loans" class="card hidden">
+      <div class="toolbar">
+        <input id="loanSearch" placeholder="Search loan..." />
+        <button type="button" class="mini" id="addLoanBtn">+ Loan</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Member</th><th>Borrowed</th><th>Paid</th><th>Balance</th><th>Date</th><th></th></tr></thead>
+          <tbody id="loanRows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal" id="scanModal">
+    <div class="sheet">
+      <div class="sheet-top">
+        <strong>Scan Photo → Auto-Update</strong>
+        <button type="button" class="mini" id="closeScan">Close</button>
+      </div>
+      <input type="file" id="photoInput" accept="image/*" capture="environment" style="width:100%" />
+      <img id="photoPreview" class="preview hidden" alt="Preview" />
+      <div class="status" id="scanStatus">Choose or take a photo. OCR reads text when online; review lines before applying.</div>
+      <textarea id="scanText" rows="5" style="width:100%" placeholder="Scanned lines appear here (or paste lines to test)..."></textarea>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn-scan" id="applyScan">Auto-Update Now</button>
+        <button type="button" class="mini" id="clearScan">Clear</button>
+      </div>
+    </div>
   </div>
 
-  <section id="tab-savings" class="card">
-    <table>
-      <thead><tr><th>#</th><th>Member</th><th>Paid</th></tr></thead>
-      <tbody id="savingsRows"></tbody>
-    </table>
-  </section>
-
-  <section id="tab-loans" class="card hidden">
-    <table>
-      <thead><tr><th>Member</th><th>Borrowed</th><th>Balance</th></tr></thead>
-      <tbody id="loanRows"></tbody>
-    </table>
-  </section>
-
-  <div class="note">Saved locally in this browser. Unreadable/cropped book rows were left for your final check.</div>
-
   <script>
-    const KEY = 'imani_chama_final_v1';
+    const STORAGE_KEY = 'imani_chama_fresh_v1';
 
-    const SAVINGS_MEMBERS = [
-      'USA', 'Mwangi Ndung\'u', 'Sammy Mali', 'Gacheri',
-      'Isaac Mbuthia', 'Machiri', 'Shobel', 'Kabola', 'Waigayo', 'John Chege',
-      'Mama Ndurgu', 'Murgai', 'James Mburu', 'Kiiru', 'Masikonde', 'Mwangi Tumuti',
-      'Joseph Kinyanjui', 'Peter Mauche', 'Mrs Nderitu', 'Bob', 'Mrs Wahome',
-      'Wachira Tumuti', 'Chairman Mwangi', 'Kanake', 'Muthua', 'Wanjau', 'Maahu',
-      'Maina Kahiro', 'Charles Fundi', 'Simon Githeka', 'Mama Kangethe', 'Kuria',
-      'Kanja', 'Paty Ndeguda', 'Muchai', 'Ndichu', 'Pst Mbugua', 'KAB', 'David Njeru'
+    const SEED_MEMBERS = [
+      'USA', 'Mwangi Ndung\'u', 'Sammy Mali', 'Gacheri', 'Isaac Mbuthia', 'Machiri',
+      'Shobel', 'Kabola', 'Waigayo', 'John Chege', 'Mama Ndurgu', 'Murgai',
+      'James Mburu', 'Kiiru', 'Masikonde', 'Mwangi Tumuti', 'Joseph Kinyanjui',
+      'Peter Mauche', 'Mrs Nderitu', 'Bob', 'Mrs Wahome', 'Wachira Tumuti',
+      'Chairman Mwangi', 'Kanake', 'Muthua', 'Wanjau', 'Maahu', 'Maina Kahiro',
+      'Charles Fundi', 'Simon Githeka', 'Mama Kangethe', 'Kuria', 'Kanja',
+      'Paty Ndeguda', 'Muchai', 'Ndichu', 'Pst Mbugua', 'KAB', 'David Njeru'
     ];
 
-    // [Member, Borrowed (KES), Balance (KES)] — verified from readable entries; verify faint/cropped rows
-    const LOANS = [
-      ['Kuria (25/10)', 80000, 0],
-      ['Ndichu', 100000, 100000],
-      ['Maahu', 30000, 30000],
-      ['Mama Kangothe', 100000, 100000],
-      ['Murgai (4/11)', 100000, 100000],
-      ['Mwangi Joseph (18/11)', 70000, 70000],
-      ['Mama Ndurgu', 100000, 100000],
-      ['Wanjau (27/11)', 100000, 100000],
-      ['Muthua', 100000, 100000],
-      ['Pst Mbugua (2/12)', 100000, 100000],
-      ['Kiiru (2/12)', 100000, 100000],
-      ['Gacheri', 100000, 100000],
-      ['Simon (10/12)', 100000, 100000],
-      ['Kinyanjui (10/12)', 100000, 100000],
-      ['Wachira Tumuti', 50000, 50000],
-      ['Kuria (22/12)', 80000, 80000],
-      ['Sammy Mali', 100000, 0],
-      ['Waigayo (2/6)', 60000, 0],
-      ['Isaac Mbugua', 100000, 0],
-      ['James Mburu (4/6)', 100000, 0],
-      ['Mama Kangethe', 80000, 0],
-      ['Masikonde (24/6)', 70000, 0],
-      ['Joseph Mwangi', 70000, 0],
-      ['Ngahu', 30000, 0],
-      ['Kanake', 100000, 0],
-      ['Wanjau (2/7)', 100000, 0],
-      ['Wachira', 100000, 0],
-      ['Kiiru (4/8)', 80000, 0],
-      ['Murgai (4/8)', 60000, 0],
-      ['Simon (5/8)', 100000, 0],
-      ['Mauche', 100000, 0],
-      ['Kinyanjui (5/8)', 100000, 0],
-      ['Sammy Kiiru', 60000, 0],
-      ['Waigayo (25/8)', 80000, 80000],
-      ['Lucy Wangare', 100000, 33000],
-      ['Machiri', 100000, 75000],
-      ['John Chege', 100000, 75000],
-      ['Njeru', 100000, 100000],
-      ['Kim KAB', 100000, 50000],
-      ['Muchai', 100000, 50000],
-      ['James Mburu (22/9)', 100000, 67400],
-      ['Masikonde (22/9)', 100000, 65000],
-      ['Chairman Mwangi', 100000, 75000]
+    const SEED_LOANS = [
+      { id: 'l1', member: 'Kuria', borrowed: 80000, paid: 0, date: '2026-10-25' },
+      { id: 'l2', member: 'Ndichu', borrowed: 100000, paid: 0, date: '2026-10-27' },
+      { id: 'l3', member: 'Maahu', borrowed: 30000, paid: 0, date: '2026-10-16' },
+      { id: 'l4', member: 'Mama Kangothe', borrowed: 100000, paid: 0, date: '2026-11-02' },
+      { id: 'l5', member: 'Murgai', borrowed: 100000, paid: 0, date: '2026-11-04' },
+      { id: 'l6', member: 'Mwangi Joseph', borrowed: 70000, paid: 0, date: '2026-11-18' },
+      { id: 'l7', member: 'Mama Ndurgu', borrowed: 100000, paid: 0, date: '2026-11-18' },
+      { id: 'l8', member: 'Wanjau', borrowed: 100000, paid: 0, date: '2026-11-27' },
+      { id: 'l9', member: 'Muthua', borrowed: 100000, paid: 0, date: '2026-12-02' },
+      { id: 'l10', member: 'Pst Mbugua', borrowed: 100000, paid: 0, date: '2026-12-02' },
+      { id: 'l11', member: 'Kiiru', borrowed: 100000, paid: 0, date: '2026-12-02' },
+      { id: 'l12', member: 'Gacheri', borrowed: 100000, paid: 0, date: '2026-12-10' },
+      { id: 'l13', member: 'Simon', borrowed: 100000, paid: 0, date: '2026-12-10' },
+      { id: 'l14', member: 'Kinyanjui', borrowed: 100000, paid: 0, date: '2026-12-10' },
+      { id: 'l15', member: 'Wachira Tumuti', borrowed: 50000, paid: 0, date: '2026-12-09' },
+      { id: 'l16', member: 'Kuria', borrowed: 80000, paid: 0, date: '2026-12-22' },
+      { id: 'l17', member: 'Sammy Mali', borrowed: 100000, paid: 100000, date: '2026-05-19' },
+      { id: 'l18', member: 'Waigayo', borrowed: 60000, paid: 60000, date: '2026-06-02' },
+      { id: 'l19', member: 'Lucy Wangare', borrowed: 100000, paid: 67000, date: '2026-08-26' },
+      { id: 'l20', member: 'Machiri', borrowed: 100000, paid: 25000, date: '2026-09-04' },
+      { id: 'l21', member: 'John Chege', borrowed: 100000, paid: 25000, date: '2026-09-04' },
+      { id: 'l22', member: 'Kim KAB', borrowed: 100000, paid: 50000, date: '2026-09-09' },
+      { id: 'l23', member: 'Muchai', borrowed: 100000, paid: 50000, date: '2026-09-17' },
+      { id: 'l24', member: 'James Mburu', borrowed: 100000, paid: 32600, date: '2026-09-22' },
+      { id: 'l25', member: 'Masikonde', borrowed: 100000, paid: 35000, date: '2026-09-22' },
+      { id: 'l26', member: 'Chairman Mwangi', borrowed: 100000, paid: 25000, date: '2026-09-22' }
     ];
 
-    let paidMap = {};
+    let data = {
+      savings: Object.fromEntries(SEED_MEMBERS.map(n => [n, false])),
+      loans: SEED_LOANS.map(x => ({ ...x }))
+    };
+
     try {
-      const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
-      if (saved && typeof saved === 'object') paidMap = saved;
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (saved && saved.savings && Array.isArray(saved.loans)) data = saved;
     } catch (_) {}
 
+    const save = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (_) {} };
     const fmt = n => Number(n || 0).toLocaleString('en-KE');
-    const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
-    function savePaid() {
-      try { localStorage.setItem(KEY, JSON.stringify(paidMap)); } catch (_) {}
-    }
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 
     function render() {
-      document.getElementById('savingsRows').innerHTML = SAVINGS_MEMBERS.map((name, i) => {
-        const paid = Boolean(paidMap[name]);
+      const sq = (document.getElementById('savSearch').value || '').toLowerCase().trim();
+      const names = Object.keys(data.savings).filter(n => !sq || n.toLowerCase().includes(sq));
+      document.getElementById('savRows').innerHTML = names.map((name, i) => {
+        const paid = Boolean(data.savings[name]);
         return `<tr>
           <td>${i + 1}</td>
           <td>${esc(name)}</td>
-          <td><button type="button" class="mark ${paid ? 'ok' : 'no'}" data-name="${esc(name)}">${paid ? '✓' : '✕'}</button></td>
+          <td><button type="button" class="toggle ${paid ? 'ok' : 'no'}" data-sav="${esc(name)}">${paid ? '✓' : '✕'}</button></td>
         </tr>`;
       }).join('');
 
-      document.getElementById('loanRows').innerHTML = LOANS.map(([name, borrowed, balance]) => `
-        <tr>
-          <td>${esc(name)}</td>
-          <td>KES ${fmt(borrowed)}</td>
-          <td>KES ${fmt(balance)}</td>
-        </tr>
-      `).join('');
+      const lq = (document.getElementById('loanSearch').value || '').toLowerCase().trim();
+      const rows = data.loans.filter(l => !lq || l.member.toLowerCase().includes(lq));
+      document.getElementById('loanRows').innerHTML = rows.map(l => {
+        const bal = Math.max(0, Number(l.borrowed || 0) - Number(l.paid || 0));
+        return `<tr>
+          <td>${esc(l.member)}</td>
+          <td>${fmt(l.borrowed)}</td>
+          <td>${fmt(l.paid)}</td>
+          <td><strong>${fmt(bal)}</strong></td>
+          <td>${esc(l.date || '-')}</td>
+          <td>${bal > 0 ? `<button type="button" class="mini" data-pay="${esc(l.id)}">Pay</button>` : 'Cleared'}</td>
+        </tr>`;
+      }).join('');
     }
 
-    document.querySelectorAll('.top button[data-tab]').forEach(btn => {
+    document.querySelectorAll('.tab').forEach(btn => {
       btn.addEventListener('click', () => {
-        const tab = btn.dataset.tab;
-        document.querySelectorAll('.top button[data-tab]').forEach(b => b.classList.toggle('active', b === btn));
-        document.getElementById('tab-savings').classList.toggle('hidden', tab !== 'savings');
-        document.getElementById('tab-loans').classList.toggle('hidden', tab !== 'loans');
+        const view = btn.dataset.view;
+        document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b === btn));
+        document.getElementById('view-savings').classList.toggle('hidden', view !== 'savings');
+        document.getElementById('view-loans').classList.toggle('hidden', view !== 'loans');
       });
     });
 
-    document.getElementById('savingsRows').addEventListener('click', e => {
-      const btn = e.target.closest('[data-name]');
+    document.getElementById('savSearch').addEventListener('input', render);
+    document.getElementById('loanSearch').addEventListener('input', render);
+
+    document.getElementById('savRows').addEventListener('click', e => {
+      const btn = e.target.closest('[data-sav]');
       if (!btn) return;
-      const name = btn.dataset.name;
-      paidMap[name] = !paidMap[name];
-      savePaid();
+      const name = btn.dataset.sav;
+      data.savings[name] = !data.savings[name];
+      save();
       render();
     });
 
-    document.getElementById('btnExport').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify({ paidMap, loans: LOANS }, null, 2)], { type: 'application/json' });
+    document.getElementById('loanRows').addEventListener('click', e => {
+      const btn = e.target.closest('[data-pay]');
+      if (!btn) return;
+      const loan = data.loans.find(l => l.id === btn.dataset.pay);
+      if (!loan) return;
+      const bal = Math.max(0, loan.borrowed - loan.paid);
+      const amt = Number(prompt(`Balance: ${fmt(bal)}. Payment amount:`, String(bal)) || 0);
+      if (amt > 0) {
+        loan.paid = Math.min(loan.borrowed, loan.paid + amt);
+        loan.date = new Date().toISOString().slice(0, 10);
+        save();
+        render();
+      }
+    });
+
+    document.getElementById('addMemberBtn').addEventListener('click', () => {
+      const name = (prompt('Member name:') || '').trim();
+      if (!name) return;
+      if (!(name in data.savings)) data.savings[name] = false;
+      save();
+      render();
+    });
+
+    document.getElementById('addLoanBtn').addEventListener('click', () => {
+      const member = (prompt('Member name:') || '').trim();
+      if (!member) return;
+      const borrowed = Number(prompt('Borrowed amount (KES):') || 0);
+      if (borrowed <= 0) return;
+      const paid = Number(prompt('Paid so far (KES):', '0') || 0);
+      const date = (prompt('Date (YYYY-MM-DD):', new Date().toISOString().slice(0, 10)) || '').trim();
+      data.loans.unshift({ id: 'l_' + Date.now(), member, borrowed, paid, date });
+      save();
+      render();
+    });
+
+    const scanModal = document.getElementById('scanModal');
+    document.getElementById('openScan').addEventListener('click', () => scanModal.classList.add('open'));
+    document.getElementById('closeScan').addEventListener('click', () => scanModal.classList.remove('open'));
+    document.getElementById('clearScan').addEventListener('click', () => {
+      document.getElementById('scanText').value = '';
+      document.getElementById('photoPreview').classList.add('hidden');
+      document.getElementById('scanStatus').textContent = 'Cleared.';
+    });
+
+    document.getElementById('photoInput').addEventListener('change', async e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const prev = document.getElementById('photoPreview');
+      prev.src = URL.createObjectURL(file);
+      prev.classList.remove('hidden');
+      const status = document.getElementById('scanStatus');
+      if (!window.Tesseract) {
+        status.textContent = 'OCR failed to load — check internet or paste lines manually.';
+        return;
+      }
+      status.textContent = 'Scanning photo...';
+      try {
+        const res = await Tesseract.recognize(file, 'eng');
+        document.getElementById('scanText').value = res.data.text || '';
+        status.textContent = 'Scan finished. Tap Auto-Update Now.';
+      } catch (_) {
+        status.textContent = 'Could not read photo — paste lines manually.';
+      }
+    });
+
+    document.getElementById('applyScan').addEventListener('click', () => {
+      const lines = (document.getElementById('scanText').value || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      const today = new Date().toISOString().slice(0, 10);
+      let savUpdated = 0;
+      let loansAdded = 0;
+
+      for (const line of lines) {
+        const lower = line.toLowerCase();
+        const numMatch = line.match(/(\d[\d,\s]*)(?:k)?/i);
+        const amt = numMatch ? Number(numMatch[1].replace(/[,\s]/g, '')) * (/k\b/i.test(line) ? 1000 : 1) : 0;
+        const namePart = line.replace(/[✓✕xX\d,kK\/-]+/g, ' ').replace(/\b(loan|paid|cleared|bal|balance)\b/gi, '').trim();
+        if (!namePart) continue;
+
+        const match = Object.keys(data.savings).find(n =>
+          n.toLowerCase().includes(namePart.toLowerCase()) || namePart.toLowerCase().includes(n.toLowerCase())
+        );
+
+        if (/loan|borrow|bal/i.test(lower) || amt >= 10000) {
+          data.loans.unshift({
+            id: 'l_scan_' + Date.now() + '_' + loansAdded,
+            member: match || namePart,
+            borrowed: amt,
+            paid: /cleared/i.test(lower) ? amt : 0,
+            date: today
+          });
+          loansAdded++;
+        } else {
+          const target = match || namePart;
+          data.savings[target] = !(/[✕x]\s*$/i.test(line) || /unpaid|not paid/i.test(lower));
+          savUpdated++;
+        }
+      }
+
+      save();
+      render();
+      document.getElementById('scanStatus').textContent = `Updated ${savUpdated} savings and added ${loansAdded} loan(s).`;
+    });
+
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'imani-chama-savings.json';
+      a.download = 'imani-chama.json';
       a.click();
       URL.revokeObjectURL(url);
     });
 
-    document.getElementById('btnImport').addEventListener('click', () => document.getElementById('fileInput').click());
-    document.getElementById('fileInput').addEventListener('change', e => {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      const r = new FileReader();
-      r.onload = () => {
+    document.getElementById('importBtn').addEventListener('click', () => document.getElementById('importFile').click());
+    document.getElementById('importFile').addEventListener('change', e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
         try {
-          const data = JSON.parse(String(r.result));
-          if (data && data.paidMap && typeof data.paidMap === 'object') {
-            paidMap = data.paidMap;
-            savePaid();
+          const parsed = JSON.parse(String(reader.result));
+          if (parsed && parsed.savings && Array.isArray(parsed.loans)) {
+            data = parsed;
+            save();
             render();
           }
         } catch (_) {}
       };
-      r.readAsText(f);
+      reader.readAsText(file);
     });
 
     render();
