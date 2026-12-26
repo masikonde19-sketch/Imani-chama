@@ -1,251 +1,553 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Imani Chama</title>
-<style>
-:root{--bg:#f6f7f4;--card:#fff;--tx:#1d2420;--mu:#66706a;--ac:#1f7a4d;--bd:#dfe4de;--warn:#b45309;--ok:#e6f4ec;color-scheme:light dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121613;--card:#1c221e;--tx:#e8ece9;--mu:#9aa59e;--ac:#4cc58a;--bd:#2d352f;--warn:#f0a85a;--ok:#193226}}
-:root[data-theme="dark"]{--bg:#121613;--card:#1c221e;--tx:#e8ece9;--mu:#9aa59e;--ac:#4cc58a;--bd:#2d352f;--warn:#f0a85a;--ok:#193226}
-*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-main{max-width:720px;margin:0 auto;padding:16px}
-h1{font-size:22px;margin:4px 0 12px}h2{font-size:17px;margin:0 0 10px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:14px}
-.grid .card{margin:0}.k{color:var(--mu);font-size:13px}.v{font-size:20px;font-weight:700}
-.note{background:var(--ok);border:1px solid var(--ac);border-radius:10px;padding:10px 12px;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px;align-items:start}
-.tabs{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto}
-.tabs button{flex:1;white-space:nowrap}
-button,select,input,textarea{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:9px 10px;max-width:100%}
-button{cursor:pointer}button.on,button.p{background:var(--ac);color:#fff;border-color:var(--ac)}
-label{display:block;font-size:13px;color:var(--mu);margin:8px 0 3px}
-form input,form select{width:100%}form button{margin-top:12px;width:100%}
-.bar{height:8px;background:var(--bd);border-radius:6px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--ac)}
-.row{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:5px 0;flex-wrap:wrap}
-.mu{color:var(--mu);font-size:13px}.tag{font-size:12px;padding:2px 8px;border-radius:20px;background:var(--ok);color:var(--ac)}.tag.w{color:var(--warn);background:transparent;border:1px solid var(--warn)}
-.x{padding:2px 8px}
-.scan-box{border:2px solid var(--ac);border-radius:12px;padding:10px;background:rgba(31,122,77,.05);margin:10px 0}
-.scan-row{border-top:1px solid var(--bd);padding:9px 0}
-#topbar{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;padding-top:6px}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Imani Chama Ledger</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #162032;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --accent-2: #38bdf8;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 48px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+    }
+    .title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    h1 { margin: 0; font-size: 1.15rem; }
+    .sub { color: var(--muted); font-size: 0.8rem; }
+    nav {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #052e16;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    main { max-width: 960px; margin: 14px auto; padding: 0 12px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .stat .k { font-size: 0.78rem; color: var(--muted); }
+    .stat .v { font-size: 1.2rem; font-weight: 700; margin-top: 4px; }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    input, select, button {
+      font: inherit;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      background: var(--card-2);
+      color: var(--text);
+    }
+    button { cursor: pointer; }
+    .btn-primary {
+      background: var(--accent);
+      color: #052e16;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    .btn-info {
+      background: var(--accent-2);
+      color: #082f49;
+      border-color: var(--accent-2);
+      font-weight: 700;
+    }
+    .btn-warn {
+      background: var(--warn);
+      color: #271500;
+      border-color: var(--warn);
+      font-weight: 700;
+    }
+    .btn-sm { padding: 5px 8px; font-size: 0.8rem; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td {
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+    th { color: var(--muted); font-size: 0.8rem; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+    .paid { background: rgba(34, 197, 94, 0.2); color: #86efac; }
+    .unpaid { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    .open-loan { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+    .closed-loan { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
+    .hidden { display: none; }
+    .row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .note { color: var(--muted); font-size: 0.82rem; margin-top: 6px; }
+  </style>
 </head>
 <body>
-<main>
-<h1>Imani Chama</h1>
-<p class="mu" id="acl"></p>
-<div id="notes"></div>
-<div class="grid" id="sum"></div>
-<div id="topbar">
-<div class="tabs" id="books"></div>
-<div class="tabs" id="tabs"></div>
-</div>
-<input id="q" placeholder="Search name…" autocomplete="off" style="width:100%;margin-bottom:12px;display:none">
-<div id="view"></div>
-<p class="mu" id="sync">Saved on this phone browser.</p>
-</main>
-<script>
-var KEY="chama_v2_open",S={members:[],savings:[],loans:[],notes:[]},tab="list",BOOK="s",Q="",QT=null;
-try{var r=localStorage.getItem(KEY);if(r)S=JSON.parse(r)}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-var SEED="Kiiru,Masikonde,Ndichu,John Wege,Muthua,Maina Kahiro,Ngahu,Fundi Charles,Mama Ndugu,Shubel,Mwangi USA,Machiri,Waiganjo,Nderitu,Wahome,Mwangi Taniati,Gachucha,Kim KAB,Pst Mbugua,David Njeru,Bob,Mbugua Isack,James Mburu,Samuel Wahoro,Kanake,Kuria Paul,Wanjau,Simon Githuka,Mama Kangethe,Kabda,Ndumia,Mwigai,Wachira Tumuti,Peter Mauche,Kinyanjui,Malimari Sammy,Ndegwa,Muchai,Kanja".split(",");
-var RN={"John Wege":"John Chege","Mwangi Taniati":"Mwangi Tumuti","Malimari Sammy":"Sammy Mali"};
-function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
-if(!S.seeded39){S.members=SEED.map(function(n){return{id:id(),name:RN[n]||n,phone:""}});S.seeded39=true;save()}
-function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-function ksh(n){return"KSh "+Math.round(n).toLocaleString("en-KE")}
-function today(){return new Date().toISOString().slice(0,10)}
-function nm(m){var x=S.members.find(function(a){return a.id==m});return x?x.name:"?"}
-function total(l){return l.amt*(1+(l.rate||0)/100)}
-function paid(l){return l.pays.reduce(function(a,p){return a+p.amt},0)}
-function bal(l){return Math.max(0,total(l)-paid(l))}
-function note(t){S.notes.unshift({id:id(),msg:t,date:today()})}
-var MO=today().slice(0,7)>"2026-12"?today().slice(0,7):"2026-12";
-function paidM(mid,mo){return S.savings.some(function(s){return s.mid==mid&&s.date.slice(0,7)==mo})}
-function MQ(){return S.members.filter(function(m){return !Q||m.name.toLowerCase().indexOf(Q)>=0})}
-function opt(){return S.members.map(function(m){return'<option value="'+m.id+'">'+esc(m.name)+'</option>'}).join("")}
+  <header>
+    <div class="title-row">
+      <div>
+        <h1>Imani Chama Ledger</h1>
+        <div class="sub" id="statusLine">Saved locally in browser</div>
+      </div>
+      <div class="row-actions">
+        <button class="btn-sm btn-info" onclick="exportJson()">Backup JSON</button>
+        <button class="btn-sm" onclick="document.getElementById('importFile').click()">Restore</button>
+        <input id="importFile" type="file" accept=".json" class="hidden" onchange="importJson(event)" />
+      </div>
+    </div>
+    <nav>
+      <button class="tab-btn active" data-tab="overview" onclick="switchTab('overview')">Overview</button>
+      <button class="tab-btn" data-tab="savings" onclick="switchTab('savings')">Savings</button>
+      <button class="tab-btn" data-tab="loans" onclick="switchTab('loans')">Loans</button>
+      <button class="tab-btn" data-tab="members" onclick="switchTab('members')">Members</button>
+    </nav>
+  </header>
 
-var ALIASES={"1shc":"mbugua isack","isack mbugua":"mbugua isack","sammy mali":"malimari sammy","lucy wangera":"wangari","chairman":"samweli chairman","kab":"kim kab","usa":"mwangi usa","mwangai":"mwigai","kuria":"kuria paul"};
-var SCAN={l:{busy:false,msg:"",rows:[],unmatched:[],manualOpen:false},s:{busy:false,msg:"",rows:[],unmatched:[],manualOpen:false}};
-var TESS_PROMISE=null,TESS_WORKER=null;
-var TESS_CDNS=[
- "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js",
- "https://unpkg.com/tesseract.js@5/dist/tesseract.min.js"
-];
-function loadScript(src){
- return new Promise(function(res){
-  var sc=document.createElement("script");
-  sc.src=src;
-  sc.async=true;
-  sc.onload=function(){res(window.Tesseract||null)};
-  sc.onerror=function(){res(null)};
-  document.head.appendChild(sc);
- });
-}
-async function getWorker(){
- if(TESS_WORKER)return TESS_WORKER;
- if(!TESS_PROMISE){
-  TESS_PROMISE=(async function(){
-   if(window.Tesseract)return window.Tesseract;
-   for(var i=0;i<TESS_CDNS.length;i++){
-    var t=await loadScript(TESS_CDNS[i]);
-    if(t)return t;
-   }
-   return null;
-  })();
- }
- var T=await TESS_PROMISE;
- if(!T||typeof T.createWorker!=="function")return null;
- TESS_WORKER=await T.createWorker("eng");
- return TESS_WORKER;
-}
-function prepImage(file){
- return new Promise(function(res){
-  var img=new Image(),u=URL.createObjectURL(file);
-  img.onload=function(){
-   var maxW=1400,s=Math.min(1,maxW/Math.max(img.width,img.height));
-   var c=document.createElement("canvas");
-   c.width=Math.max(1,Math.round(img.width*s));
-   c.height=Math.max(1,Math.round(img.height*s));
-   var ctx=c.getContext("2d");
-   ctx.drawImage(img,0,0,c.width,c.height);
-   var idt=ctx.getImageData(0,0,c.width,c.height),d=idt.data;
-   for(var i=0;i<d.length;i+=4){
-    var g=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];
-    var v=g>165?255:(g<85?0:Math.min(255,Math.max(0,(g-125)*3.2+128)));
-    d[i]=d[i+1]=d[i+2]=v;
-   }
-   ctx.putImageData(idt,0,0);
-   URL.revokeObjectURL(u);
-   c.toBlob(function(b){res(b||file)},"image/png");
-  };
-  img.onerror=function(){URL.revokeObjectURL(u);res(file)};
-  img.src=u;
- });
-}
-function normName(n){var s=String(n||"").toLowerCase().replace(/[^a-z0-9\s]/g," ").replace(/\s+/g," ").trim();return ALIASES[s]||s}
-function matchMember(rawName){var q=normName(rawName);if(!q)return"";var qt=q.split(" ").filter(function(w){return w.length>1});var best=null,bs=0;S.members.forEach(function(m){var mn=normName(m.name),sc=0;if(mn===q)sc+=100;else if(mn.indexOf(q)>=0||q.indexOf(mn)>=0)sc+=60;mn.split(" ").filter(function(w){return w.length>1}).forEach(function(mt){qt.forEach(function(w){if(mt===w)sc+=25;else if(mt.indexOf(w)>=0||w.indexOf(mt)>=0)sc+=12})});if(sc>bs){bs=sc;best=m}});return best&&bs>=12?best.id:""}
-function parseAmt(v){var s=String(v||"").trim().toLowerCase().replace(/ksh|kes|,/g,"");var m=s.match(/(\d+(?:\.\d+)?)\s*k\b/);if(m)return Math.round(parseFloat(m[1])*1000);var n=parseFloat(s.replace(/[^0-9.]/g,""));return isFinite(n)&&n>0?Math.round(n):0}
-function parseOcrText(text,book){var lines=String(text||"").split(/\r?\n/).map(function(l){return l.trim()}).filter(Boolean),rows=[],unmatched=[];lines.forEach(function(line,idx){var am=line.match(/(?:ksh|kes)?\s*(\d[\d,]*(?:\.\d+)?\s*k?)/i);var amt=am?parseAmt(am[1]):0;var np=line.replace(/^\d{1,2}\s*[\/.-]\s*\d{1,2}(?:\s*[\/.-]\s*\d{2,4})?/,"").replace(/(?:ksh|kes)?\s*\d[\d,]*(?:\.\d+)?\s*k?/ig," ").replace(/cleared|paid|fine|\(.*?\)/ig," ").trim();var mid=matchMember(np);if(mid)rows.push({id:id(),mid:mid,rawName:np||line.slice(0,32),pageLabel:"P"+(idx+1),amt:amt||(book=="s"?(S.def||0):0),paid:book=="l"?0:amt,cleared:/clear/i.test(line),checked:true});else if(np.length>=2)unmatched.push(np)});return{rows:rows,unmatched:unmatched}}
+  <main>
+    <section id="tab-overview">
+      <div class="grid" id="overviewStats"></div>
+      <div class="panel">
+        <div class="toolbar">
+          <button class="btn-primary" onclick="switchTab('savings')">Open Savings (Paid / Unpaid)</button>
+          <button class="btn-info" onclick="switchTab('loans')">Open Loans</button>
+          <button class="btn-warn" onclick="seedStarterLoans()">Add Sample Loan (Demo)</button>
+        </div>
+        <div class="note">Tip: Use <strong>Backup JSON</strong> before making big changes. Data persists per browser origin.</div>
+      </div>
+    </section>
 
-function scanHtml(book){
- var st=SCAN[book],isLoan=book=="l",matched=st.rows.filter(function(r){return r.mid}).length;
- var h='<div class="card"><h2>Scan &amp; Match ('+(isLoan?"Loans":"Savings")+')</h2><div class="scan-box"><div class="row"><b>'+(st.busy?"SCANNING…":"READY")+'</b><span class="tag">'+(st.rows.length?matched+"/"+st.rows.length+" matched":"No rows")+'</span></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><label class="p" style="margin:0;padding:9px 14px;border-radius:8px;color:#fff;cursor:pointer">Photos<input id="scan_file_'+book+'" type="file" accept="image/*" capture="environment" multiple style="display:none"></label><button type="button" id="scan_manual_'+book+'">+ Manual</button>'+(st.rows.length?'<button type="button" class="x" id="scan_clear_'+book+'">Clear</button>':'')+'</div>'+(st.msg?'<p class="mu" style="margin-top:8px">'+esc(st.msg)+'</p>':'')+'</div>';
- if(st.manualOpen)h+='<div class="card" style="background:var(--bg)"><label>Member</label><select id="mr_mid_'+book+'">'+opt()+'</select><label>'+(isLoan?"Loan KSh":"Savings KSh")+'</label><input id="mr_amt_'+book+'" type="number" min="0" value="'+(isLoan?"":(S.def||""))+'">'+(isLoan?'<label>Paid KSh</label><input id="mr_paid_'+book+'" type="number" min="0" value="0"><label><input type="checkbox" id="mr_clr_'+book+'"> Cleared</label>':'')+'<button type="button" class="p" id="mr_add_'+book+'" style="margin-top:10px;width:100%">Add row</button></div>';
- if(st.rows.length){
-  st.rows.forEach(function(r,i){
-   h+='<div class="scan-row"><div class="row"><span><input type="checkbox" data-sc-chk="'+book+':'+i+'"'+(r.checked?' checked':'')+'> <b>'+esc(r.rawName)+'</b></span>'+(r.mid?'<span class="tag">✓</span>':'<span class="tag w">Review</span>')+'</div><div class="row" style="gap:6px"><select data-sc-mid="'+book+':'+i+'" style="flex:1"><option value="">-- Member --</option>'+S.members.map(function(m){return'<option value="'+m.id+'"'+(r.mid==m.id?' selected':'')+'>'+esc(m.name)+'</option>'}).join("")+'</select>'+(isLoan?'<input data-sc-amt="'+book+':'+i+'" type="number" min="0" value="'+(r.amt||"")+'" style="width:92px"><input data-sc-paid="'+book+':'+i+'" type="number" min="0" value="'+(r.paid||"")+'" style="width:92px">':'<input data-sc-amt="'+book+':'+i+'" type="number" min="0" value="'+(r.amt||"")+'" style="width:105px">')+'</div></div>';
-  });
-  h+='<button type="button" class="p" id="scan_confirm_'+book+'" style="width:100%;margin-top:10px">Confirm &amp; Update</button>';
- }
- return h+'</div>';
-}
+    <section id="tab-savings" class="hidden">
+      <div class="grid" id="savingsStats"></div>
+      <div class="panel">
+        <div class="toolbar">
+          <label for="cycleSelect">Cycle:</label>
+          <select id="cycleSelect" onchange="renderSavings()"></select>
+          <input id="newCycleInput" placeholder="e.g. 2027-01" style="width:120px" />
+          <button class="btn-sm btn-info" onclick="addCycle()">+ Cycle</button>
+          <select id="paidFilter" onchange="renderSavings()">
+            <option value="all">All Members</option>
+            <option value="paid">Paid Only</option>
+            <option value="unpaid">Not Paid Only</option>
+          </select>
+          <input id="savingsSearch" placeholder="Search member..." oninput="renderSavings()" />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Member</th>
+                <th>Status</th>
+                <th>Amount (KES)</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="savingsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
 
-async function runScan(files,book,inputEl){
- var st=SCAN[book];
- if(st.busy)return;
- st.busy=true;st.msg="Loading OCR engine…";render();
- var rows=[],unmatched=[],ocrFailed=false;
- try{
-  var worker=await getWorker();
-  if(!worker){ocrFailed=true}
-  else{
-   for(var i=0;i<files.length;i++){
-    st.msg="Reading photo "+(i+1)+" of "+files.length+"…";render();
-    var imgBlob=await prepImage(files[i]);
-    var res=await worker.recognize(imgBlob);
-    var parsed=parseOcrText(res&&res.data&&res.data.text||"",book);
-    rows=rows.concat(parsed.rows);
-    unmatched=unmatched.concat(parsed.unmatched);
-   }
-  }
- }catch(e){ocrFailed=true}
- if(inputEl)inputEl.value="";
- st.busy=false;
- if(rows.length){
-  st.rows=st.rows.concat(rows);
-  st.unmatched=st.unmatched.concat(unmatched);
-  st.msg=rows.length+" row(s) matched. Verify and confirm.";
- }else if(ocrFailed){
-  st.msg="OCR could not load (check internet or CDN access). Tap + Manual to add rows.";
-  st.manualOpen=true;
- }else{
-  st.msg="No member names matched in that photo. Try a closer crop or tap + Manual.";
-  st.manualOpen=true;
- }
- render();
-}
+    <section id="tab-loans" class="hidden">
+      <div class="grid" id="loanStats"></div>
+      <div class="panel">
+        <form class="toolbar" onsubmit="createLoan(event)">
+          <select id="loanMember" required></select>
+          <input id="loanPrincipal" type="number" min="1" step="any" placeholder="Principal (KES)" required style="width:140px" />
+          <input id="loanRate" type="number" min="0" step="any" value="10" placeholder="Interest %" style="width:110px" />
+          <input id="loanDue" type="date" />
+          <button class="btn-primary" type="submit">+ New Loan</button>
+        </form>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Member</th>
+                <th>Principal</th>
+                <th>Total Due</th>
+                <th>Paid</th>
+                <th>Balance</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="loansBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
 
-function confirmScan(book){
- var st=SCAN[book],cnt=0,d=today().slice(0,7)==MO?today():MO+"-01";
- if(book=="l"){
-  st.rows.forEach(function(r){
-   if(!r.checked||!r.mid)return;
-   var target=r.cleared?0:Math.max(0,(r.amt||0)-(r.paid||0));
-   var ls=S.loans.filter(function(l){return l.mid==r.mid});
-   if(!ls.length){var lo={id:id(),mid:r.mid,amt:r.amt||target,date:today(),due:"",rate:0,pays:[]};if((r.amt||target)>target)lo.pays.push({amt:(r.amt||target)-target,date:today()});S.loans.push(lo);cnt++}
-   else{var l=ls[0];if(r.amt>0)l.amt=r.amt;var cb=bal(l);if(target<cb)l.pays.push({amt:cb-target,date:today()});cnt++}
-  });
-  note("Updated "+cnt+" loan(s)");
- }else{
-  st.rows.forEach(function(r){if(!r.checked||!r.mid)return;S.savings.push({id:id(),mid:r.mid,amt:r.amt||0,date:d});cnt++});
-  note("Updated "+cnt+" savings entry(s) for "+MO);
- }
- st.rows=[];st.unmatched=[];st.msg="Updated "+cnt+" ✓";save();render();
-}
+    <section id="tab-members" class="hidden">
+      <div class="panel">
+        <form class="toolbar" onsubmit="addMember(event)">
+          <input id="newMemberName" placeholder="Full member name" required />
+          <input id="defaultContribution" type="number" min="0" step="any" value="1000" style="width:130px" />
+          <button class="btn-primary" type="submit">+ Add Member</button>
+        </form>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>Default Contribution</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="membersBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
 
-function render(){
- if(BOOK=="s"&&tab=="members")tab="list";if(BOOK=="l"&&tab=="sv")tab="list";
- document.getElementById("q").style.display=(tab=="list"||tab=="sv"||tab=="members")?"":"none";
- S.acct=S.acct||"Equity Bank · Account 1230181043447 · Imani Self Help Group";
- document.getElementById("acl").textContent="Pay to: "+S.acct;
- document.getElementById("books").innerHTML=[["s","Savings book"],["l","Loan book"]].map(function(b){return'<button class="'+(BOOK==b[0]?"on":"")+'" data-b="'+b[0]+'">'+b[1]+'</button>'}).join("");
- var out=S.loans.reduce(function(a,l){return a+bal(l)},0),ts=S.savings.reduce(function(a,s){return a+s.amt},0);
- document.getElementById("sum").innerHTML=[["Members",S.members.length],["Savings",ksh(ts)],["Loans owed",ksh(out)],["Loans out",S.loans.filter(function(l){return bal(l)>0}).length]].map(function(c){return'<div class="card"><div class="k">'+c[0]+'</div><div class="v">'+c[1]+'</div></div>'}).join("");
- document.getElementById("notes").innerHTML=S.notes.slice(0,3).map(function(n){return'<div class="note"><span>'+esc(n.msg)+'<br><span class="mu">'+n.date+'</span></span><button class="x" data-n="'+n.id+'">✕</button></div>'}).join("");
- document.getElementById("tabs").innerHTML=(BOOK=="s"?[["list","Members"],["sv","Savings"],["scan","Scan & Match"],["pay","Payment"],["add","Add member"]]:[["list","Members"],["members","Loans"],["scan","Scan & Match"],["loan","New loan"],["pay","Payment"]]).map(function(t){return'<button class="'+(tab==t[0]?"on":"")+'" data-t="'+t[0]+'">'+t[1]+'</button>'}).join("");
- var v=document.getElementById("view");
- if(tab=="scan")v.innerHTML=scanHtml(BOOK);
- else if(tab=="sv")v.innerHTML='<div class="card"><h2>Savings ('+MO+')</h2>'+MQ().map(function(m){var pd=paidM(m.id,MO);return'<div class="row" style="align-items:center"><span style="flex:1">'+(pd?'<b>✓</b> ':'<b>✗</b> ')+esc(m.name)+'</span><input id="a_'+m.id+'" type="number" min="0" value="'+(S.def||"")+'" style="width:90px"><button class="p" data-s="'+m.id+'">Mark paid</button></div>'}).join("")+'</div>';
- else if(tab=="add")v.innerHTML='<div class="card"><h2>Add member</h2><form id="fa"><label>Name</label><input name="n" required><label>Phone</label><input name="p" inputmode="tel"><button class="p">Add</button></form></div>';
- else if(tab=="pay")v.innerHTML='<div class="card"><h2>Payment</h2><form id="fp"><label>Member</label><select name="m">'+opt()+'</select><label>Type</label><select name="t"><option value="savings">Savings</option><option value="loan">Loan</option></select><label>Amount</label><input name="a" type="number" min="1" required><label>Date</label><input name="d" type="date" value="'+today()+'"><button class="p">Save</button></form></div>';
- else if(tab=="loan")v.innerHTML='<div class="card"><h2>New loan</h2><form id="fl"><label>Member</label><select name="m">'+opt()+'</select><label>Amount</label><input name="a" type="number" min="1" required><label>Date</label><input name="d" type="date" value="'+today()+'"><label>Due</label><input name="due" type="date" required><button class="p">Give loan</button></form></div>';
- else if(tab=="members")v.innerHTML=MQ().map(function(m){var ls=S.loans.filter(function(l){return l.mid==m.id});return'<div class="card"><b>'+esc(m.name)+'</b>'+(ls.length?ls.map(function(l){var b=bal(l),pc=Math.min(100,paid(l)/total(l)*100);return'<hr><div class="row"><span>Loan '+ksh(l.amt)+'</span><b>Bal '+ksh(b)+'</b></div><div class="bar"><i style="width:'+pc+'%"></i></div>'}).join(""):'<div class="mu">No loans</div>')+'</div>'}).join("");
- else v.innerHTML=MQ().map(function(m){var ow=S.loans.filter(function(l){return l.mid==m.id}).reduce(function(a,l){return a+bal(l)},0);return'<div class="card"><div class="row"><b>'+esc(m.name)+'</b><span class="mu">'+(BOOK=="s"?(paidM(m.id,MO)?"✓ "+MO:"✗ "+MO):(ow?ksh(ow):"No loan"))+'</span></div></div>'}).join("");
-}
+  <script>
+    const STORAGE_KEY = 'imani_chama_v1';
+    const DEFAULT_MEMBERS = [
+      'Lucy Wangare', 'Chairman Mwangi', 'Member 03', 'Member 04', 'Member 05',
+      'Member 06', 'Member 07', 'Member 08', 'Member 09', 'Member 10',
+      'Member 11', 'Member 12', 'Member 13', 'Member 14', 'Member 15',
+      'Member 16', 'Member 17', 'Member 18', 'Member 19', 'Member 20',
+      'Member 21', 'Member 22', 'Member 23', 'Member 24', 'Member 25',
+      'Member 26', 'Member 27', 'Member 28', 'Member 29', 'Member 30',
+      'Member 31', 'Member 32', 'Member 33', 'Member 34', 'Member 35',
+      'Member 36', 'Member 37', 'Member 38', 'Member 39'
+    ];
 
-document.addEventListener("click",function(e){
- var t=e.target.getAttribute("data-t"),n=e.target.getAttribute("data-n"),bk0=e.target.getAttribute("data-b"),s=e.target.getAttribute("data-s");
- if(t){tab=t;render()}
- if(bk0){BOOK=bk0;tab="list";render()}
- if(n){S.notes=S.notes.filter(function(x){return x.id!=n});save();render()}
- if(s){var a=+document.getElementById("a_"+s).value,d=today().slice(0,7)==MO?today():MO+"-01";S.savings.push({id:id(),mid:s,amt:a||0,date:d});save();render()}
- if(e.target.id=="scan_manual_l"||e.target.id=="scan_manual_s"){var bk=e.target.id.slice(-1);SCAN[bk].manualOpen=!SCAN[bk].manualOpen;render()}
- if(e.target.id=="scan_clear_l"||e.target.id=="scan_clear_s"){var bk=e.target.id.slice(-1);SCAN[bk]={busy:false,msg:"",rows:[],unmatched:[],manualOpen:false};render()}
- if(e.target.id=="mr_add_l"||e.target.id=="mr_add_s"){var bk=e.target.id.slice(-1),mid=document.getElementById("mr_mid_"+bk).value,amt=+document.getElementById("mr_amt_"+bk).value||0,paidAmt=bk=="l"?(+document.getElementById("mr_paid_"+bk).value||0):amt,clr=bk=="l"?!!document.getElementById("mr_clr_"+bk).checked:false;SCAN[bk].rows.push({id:id(),mid:mid,rawName:nm(mid),pageLabel:"Manual",amt:amt,paid:paidAmt,cleared:clr,checked:true});SCAN[bk].manualOpen=false;render()}
- if(e.target.id=="scan_confirm_l")confirmScan("l");
- if(e.target.id=="scan_confirm_s")confirmScan("s");
-});
-document.addEventListener("input",function(e){
- if(e.target.id=="q"){clearTimeout(QT);QT=setTimeout(function(){Q=e.target.value.trim().toLowerCase();render()},120)}
- var ak=e.target.getAttribute("data-sc-amt");if(ak){var p=ak.split(":");SCAN[p[0]].rows[+p[1]].amt=+e.target.value||0}
- var pk=e.target.getAttribute("data-sc-paid");if(pk){var p=pk.split(":");SCAN[p[0]].rows[+p[1]].paid=+e.target.value||0}
-});
-document.addEventListener("change",function(e){
- if(e.target.id=="scan_file_l"&&e.target.files.length)runScan(Array.from(e.target.files),"l",e.target);
- if(e.target.id=="scan_file_s"&&e.target.files.length)runScan(Array.from(e.target.files),"s",e.target);
- var ck=e.target.getAttribute("data-sc-chk");if(ck){var p=ck.split(":");SCAN[p[0]].rows[+p[1]].checked=e.target.checked}
- var mk=e.target.getAttribute("data-sc-mid");if(mk){var p=mk.split(":");SCAN[p[0]].rows[+p[1]].mid=e.target.value}
-});
-document.addEventListener("submit",function(e){
- e.preventDefault();var f=e.target,d=new FormData(f);
- if(f.id=="fa"){S.members.push({id:id(),name:d.get("n").trim(),phone:d.get("p").trim()});tab="list"}
- if(f.id=="fp"){var mid=d.get("m"),amt=+d.get("a"),dt=d.get("d");if(d.get("t")=="loan"){var ls=S.loans.filter(function(l){return l.mid==mid&&bal(l)>0});if(ls.length)ls[0].pays.push({amt:Math.min(bal(ls[0]),amt),date:dt});else S.savings.push({id:id(),mid:mid,amt:amt,date:dt})}else S.savings.push({id:id(),mid:mid,amt:amt,date:dt});tab="list"}
- if(f.id=="fl"){S.loans.push({id:id(),mid:d.get("m"),amt:+d.get("a"),date:d.get("d"),due:d.get("due"),rate:0,pays:[]});tab="list"}
- save();render();
-});
-render();
-</script>
-</body>
-</html>
+    function defaultState() {
+      const cycle = '2026-12';
+      const members = DEFAULT_MEMBERS.map((name, i) => ({
+        id: 'm_' + (i + 1),
+        name,
+        contribution: 1000
+      }));
+      const savings = { [cycle]: {} };
+      members.forEach((m, idx) => {
+        savings[cycle][m.id] = { paid: idx < 5, amount: m.contribution };
+      });
+      return {
+        cycles: [cycle],
+        members,
+        savings,
+        loans: []
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return {
+          cycles: Array.isArray(parsed.cycles) && parsed.cycles.length ? parsed.cycles : ['2026-12'],
+          members: Array.isArray(parsed.members) && parsed.members.length ? parsed.members : defaultState().members,
+          savings: parsed.savings && typeof parsed.savings === 'object' ? parsed.savings : {},
+          loans: Array.isArray(parsed.loans) ? parsed.loans : []
+        };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      document.getElementById('statusLine').textContent =
+        `Saved • ${state.members.length} members • ${state.loans.length} loans`;
+    }
+
+    function fmt(n) {
+      return Number(n || 0).toLocaleString('en-KE', { maximumFractionDigits: 0 });
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+      document.getElementById('tab-' + tab).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tab);
+      });
+      renderAll();
+    }
+
+    function renderAll() {
+      saveState();
+      renderCycleSelect();
+      renderOverview();
+      renderSavings();
+      renderLoans();
+      renderMembers();
+    }
+
+    function renderCycleSelect() {
+      const sel = document.getElementById('cycleSelect');
+      const prev = sel.value || state.cycles[state.cycles.length - 1];
+      sel.innerHTML = state.cycles.map(c => `<option value="${c}">${c}</option>`).join('');
+      sel.value = state.cycles.includes(prev) ? prev : state.cycles[state.cycles.length - 1];
+      const cycle = sel.value;
+      if (!state.savings[cycle]) state.savings[cycle] = {};
+      state.members.forEach(m => {
+        if (!state.savings[cycle][m.id]) {
+          state.savings[cycle][m.id] = { paid: false, amount: m.contribution };
+        }
+      });
+    }
+
+    function addCycle() {
+      const input = document.getElementById('newCycleInput');
+      const val = input.value.trim();
+      if (!val) return;
+      if (!state.cycles.includes(val)) state.cycles.push(val);
+      input.value = '';
+      renderCycleSelect();
+      document.getElementById('cycleSelect').value = val;
+      renderAll();
+    }
+
+    function renderOverview() {
+      const cycle = state.cycles[state.cycles.length - 1];
+      const rec = state.savings[cycle] || {};
+      const paidCount = state.members.filter(m => rec[m.id]?.paid).length;
+      const unpaidCount = state.members.length - paidCount;
+      const totalSaved = Object.values(state.savings).reduce((sum, cObj) =>
+        sum + Object.values(cObj || {}).reduce((s, item) => s + (item.paid ? Number(item.amount || 0) : 0), 0), 0);
+      const loanBalance = state.loans.reduce((sum, l) => sum + Math.max(0, l.totalDue - l.paid), 0);
+
+      document.getElementById('overviewStats').innerHTML = `
+        <div class="stat"><div class="k">Total Savings (All Cycles)</div><div class="v">KES ${fmt(totalSaved)}</div></div>
+        <div class="stat"><div class="k">Cycle ${cycle} Paid / Unpaid</div><div class="v">${paidCount} / ${unpaidCount}</div></div>
+        <div class="stat"><div class="k">Active Loans</div><div class="v">${state.loans.filter(l => l.totalDue > l.paid).length}</div></div>
+        <div class="stat"><div class="k">Outstanding Loan Balance</div><div class="v">KES ${fmt(loanBalance)}</div></div>
+      `;
+    }
+
+    function renderSavings() {
+      const cycle = document.getElementById('cycleSelect').value || state.cycles[0];
+      const filter = document.getElementById('paidFilter').value;
+      const q = (document.getElementById('savingsSearch').value || '').toLowerCase().trim();
+      const rec = state.savings[cycle] || {};
+
+      const rows = state.members
+        .map((m, idx) => ({ m, idx, entry: rec[m.id] || { paid: false, amount: m.contribution } }))
+        .filter(({ m, entry }) => {
+          if (filter === 'paid' && !entry.paid) return false;
+          if (filter === 'unpaid' && entry.paid) return false;
+          if (q && !m.name.toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+      const paidTotal = state.members.filter(m => rec[m.id]?.paid).length;
+      const unpaidTotal = state.members.length - paidTotal;
+      const collected = state.members.reduce((sum, m) => sum + (rec[m.id]?.paid ? Number(rec[m.id].amount || 0) : 0), 0);
+
+      document.getElementById('savingsStats').innerHTML = `
+        <div class="stat"><div class="k">Paid (${cycle})</div><div class="v">${paidTotal}</div></div>
+        <div class="stat"><div class="k">Not Paid (${cycle})</div><div class="v">${unpaidTotal}</div></div>
+        <div class="stat"><div class="k">Collected (${cycle})</div><div class="v">KES ${fmt(collected)}</div></div>
+      `;
+
+      document.getElementById('savingsBody').innerHTML = rows.map(({ m, idx, entry }) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td>${escapeHtml(m.name)}</td>
+          <td><span class="badge ${entry.paid ? 'paid' : 'unpaid'}">${entry.paid ? 'Paid' : 'Not Paid'}</span></td>
+          <td>
+            <input type="number" min="0" step="any" value="${entry.amount}" style="width:105px"
+              onchange="setSavingsAmount('${cycle}','${m.id}',this.value)" />
+          </td>
+          <td>
+            <button class="btn-sm ${entry.paid ? '' : 'btn-primary'}" onclick="togglePaid('${cycle}','${m.id}')">
+              ${entry.paid ? 'Mark Unpaid' : 'Mark Paid'}
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function togglePaid(cycle, memberId) {
+      const cur = state.savings[cycle][memberId] || { paid: false, amount: 1000 };
+      cur.paid = !cur.paid;
+      state.savings[cycle][memberId] = cur;
+      renderAll();
+    }
+
+    function setSavingsAmount(cycle, memberId, val) {
+      const cur = state.savings[cycle][memberId] || { paid: false, amount: 1000 };
+      cur.amount = Number(val || 0);
+      state.savings[cycle][memberId] = cur;
+      renderAll();
+    }
+
+    function renderLoans() {
+      const sel = document.getElementById('loanMember');
+      sel.innerHTML = state.members.map(m => `<option value="${m.id}">${escapeHtml(m.name)}</option>`).join('');
+
+      const totalPrincipal = state.loans.reduce((s, l) => s + l.principal, 0);
+      const totalBalance = state.loans.reduce((s, l) => s + Math.max(0, l.totalDue - l.paid), 0);
+
+      document.getElementById('loanStats').innerHTML = `
+        <div class="stat"><div class="k">Total Loans</div><div class="v">${state.loans.length}</div></div>
+        <div class="stat"><div class="k">Principal Issued</div><div class="v">KES ${fmt(totalPrincipal)}</div></div>
+        <div class="stat"><div class="k">Balance Remaining</div><div class="v">KES ${fmt(totalBalance)}</div></div>
+      `;
+
+      const body = document.getElementById('loansBody');
+      if (!state.loans.length) {
+        body.innerHTML = `<tr><td colspan="7" class="note">No loans recorded yet. Use <strong>+ New Loan</strong> above to add one.</td></tr>`;
+        return;
+      }
+
+      body.innerHTML = state.loans.map(l => {
+        const balance = Math.max(0, l.totalDue - l.paid);
+        const closed = balance <= 0;
+        const memberName = state.members.find(m => m.id === l.memberId)?.name || 'Member';
+        return `
+          <tr>
+            <td>${escapeHtml(memberName)}</td>
+            <td>KES ${fmt(l.principal)}</td>
+            <td>KES ${fmt(l.totalDue)}</td>
+            <td>KES ${fmt(l.paid)}</td>
+            <td>KES ${fmt(balance)}</td>
+            <td><span class="badge ${closed ? 'closed-loan' : 'open-loan'}">${closed ? 'Cleared' : 'Active'}</span></td>
+            <td class="row-actions">
+              ${closed ? '' : `<button class="btn-sm btn-primary" onclick="repayLoan('${l.id}')">Record Repayment</button>`}
+              <button class="btn-sm" onclick="deleteLoan('${l.id}')">Delete</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function createLoan(e) {
+      e.preventDefault();
+      const memberId = document.getElementById('loanMember').value;
+      const principal = Number(document.getElementById('loanPrincipal').value || 0);
+      const rate = Number(document.getElementById('loanRate').value || 0);
+      const dueDate = document.getElementById('loanDue').value || '';
+      if (principal <= 0) return;
+
+      state.loans.push({
+        id: 'l_' + Date.now(),
+        memberId,
+        principal,
+        totalDue: principal * (1 + rate / 100),
+        paid: 0,
+        dueDate
+      });
+      document.getElementById('loanPrincipal').value = '';
+      renderAll();
+    }
+
+    function repayLoan(id) {
+      const loan = state.loans.find(l => l.id === id);
+      if (!loan) return;
+      const bal = Math.max(0, loan.totalDue - loan.paid);
+      const input = prompt(`Remaining balance: KES ${fmt(bal)}. Enter repayment amount:`, String(bal));
+      if (input === null) return;
+      const amt = Number(input);
+      if (!Number.isFinite(amt) || amt <= 0) return;
+      loan.paid = Math.min(loan.totalDue, loan.paid + amt);
+      renderAll();
+    }
+
+    function deleteLoan(id) {
+      state.loans = state.loans.filter(l => l.id !== id);
+      renderAll();
+    }
+
+    function seedStarterLoans() {
+      if (!state.loans.length && state.members.length) {
+        state.loans.push({
+          id: 'l_demo_1',
+          memberId: state.members[0].id,
+          principal: 10000,
+          totalDue: 11000,
+          paid: 3000,
+          dueDate: '2027-02-28'
+        });
+        switchTab('loans');
+      }
+    }
+
+    function renderMembers() {
+      document.getElementById('membersBody').innerHTML = state.members.map((m, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${escapeHtml(m.name)}</td>
+          <td>KES ${fmt(m.contribution)}</td>
+          <td><button class="btn-sm" onclick="removeMember('${m.id}')">Remove</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function addMember(e) {
+      e.preventDefault();
+      const name = document.getElementById('newMemberName').value.trim();
+      const contribution = Number(document.getElementById('defaultContribution').value || 1000);
+      if (!name) return;
+      state.members.push({ id: 'm_' + Date.now(), name
