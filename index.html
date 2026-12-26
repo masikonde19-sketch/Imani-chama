@@ -6,145 +6,45 @@
   <title>Imani Chama Ledger</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-2: #162032;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #22c55e;
-      --accent-2: #38bdf8;
-      --warn: #f59e0b;
-      --danger: #ef4444;
-      --border: #334155;
+      --bg: #0f172a; --card: #1e293b; --card-2: #162032; --text: #f8fafc;
+      --muted: #94a3b8; --accent: #22c55e; --accent-2: #38bdf8;
+      --warn: #f59e0b; --border: #334155;
     }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding-bottom: 48px;
-    }
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      background: rgba(15, 23, 42, 0.95);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 14px;
-    }
-    .title-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); padding-bottom: 48px; }
+    header { position: sticky; top: 0; z-index: 10; background: #0f172a; border-bottom: 1px solid var(--border); padding: 12px 14px; }
+    .title-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     h1 { margin: 0; font-size: 1.15rem; }
     .sub { color: var(--muted); font-size: 0.8rem; }
-    nav {
-      display: flex;
-      gap: 6px;
-      margin-top: 10px;
-      overflow-x: auto;
-    }
-    .tab-btn {
-      border: 1px solid var(--border);
-      background: var(--card-2);
-      color: var(--text);
-      padding: 8px 12px;
-      border-radius: 8px;
-      font-size: 0.88rem;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .tab-btn.active {
-      background: var(--accent);
-      color: #052e16;
-      border-color: var(--accent);
-      font-weight: 700;
-    }
+    nav { display: flex; gap: 6px; margin-top: 10px; overflow-x: auto; }
+    .tab-btn { border: 1px solid var(--border); background: var(--card-2); color: var(--text); padding: 8px 12px; border-radius: 8px; font-size: 0.88rem; cursor: pointer; white-space: nowrap; }
+    .tab-btn.active { background: var(--accent); color: #052e16; border-color: var(--accent); font-weight: 700; }
     main { max-width: 960px; margin: 14px auto; padding: 0 12px; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .stat {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .stat { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
     .stat .k { font-size: 0.78rem; color: var(--muted); }
     .stat .v { font-size: 1.2rem; font-weight: 700; margin-top: 4px; }
-    .panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 14px;
-    }
-    .toolbar {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-    input, select, button {
-      font: inherit;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      padding: 8px 10px;
-      background: var(--card-2);
-      color: var(--text);
-    }
-    button { cursor: pointer; }
-    .btn-primary {
-      background: var(--accent);
-      color: #052e16;
-      border-color: var(--accent);
-      font-weight: 700;
-    }
-    .btn-info {
-      background: var(--accent-2);
-      color: #082f49;
-      border-color: var(--accent-2);
-      font-weight: 700;
-    }
-    .btn-warn {
-      background: var(--warn);
-      color: #271500;
-      border-color: var(--warn);
-      font-weight: 700;
-    }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 14px; }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+    input, select, button { font: inherit; border-radius: 8px; border: 1px solid var(--border); padding: 8px 10px; background: var(--card-2); color: var(--text); }
+    button { cursor: pointer; touch-action: manipulation; }
+    .btn-primary { background: var(--accent); color: #052e16; border-color: var(--accent); font-weight: 700; }
+    .btn-info { background: var(--accent-2); color: #082f49; border-color: var(--accent-2); font-weight: 700; }
+    .btn-warn { background: var(--warn); color: #271500; border-color: var(--warn); font-weight: 700; }
     .btn-sm { padding: 5px 8px; font-size: 0.8rem; }
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    th, td {
-      padding: 9px 8px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-      vertical-align: middle;
-    }
+    th, td { padding: 9px 8px; border-bottom: 1px solid var(--border); text-align: left; }
     th { color: var(--muted); font-size: 0.8rem; }
-    .badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 700;
-    }
-    .paid { background: rgba(34, 197, 94, 0.2); color: #86efac; }
-    .unpaid { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
-    .open-loan { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
-    .closed-loan { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; }
+    .paid { background: rgba(34,197,94,.2); color: #86efac; }
+    .unpaid { background: rgba(239,68,68,.2); color: #fca5a5; }
+    .open-loan { background: rgba(245,158,11,.2); color: #fcd34d; }
+    .closed-loan { background: rgba(56,189,248,.2); color: #7dd3fc; }
     .hidden { display: none; }
     .row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
-    .note { color: var(--muted); font-size: 0.82rem; margin-top: 6px; }
+    .note { color: var(--muted); font-size: 0.82rem; }
+    #errBox { display:none; background:#450a0a; border:1px solid #f87171; color:#fecaca; padding:10px 12px; border-radius:10px; margin-bottom:12px; font-size:0.85rem; }
   </style>
 </head>
 <body>
@@ -152,32 +52,34 @@
     <div class="title-row">
       <div>
         <h1>Imani Chama Ledger</h1>
-        <div class="sub" id="statusLine">Saved locally in browser</div>
+        <div class="sub" id="statusLine">Loading...</div>
       </div>
       <div class="row-actions">
-        <button class="btn-sm btn-info" onclick="exportJson()">Backup JSON</button>
-        <button class="btn-sm" onclick="document.getElementById('importFile').click()">Restore</button>
-        <input id="importFile" type="file" accept=".json" class="hidden" onchange="importJson(event)" />
+        <button type="button" class="btn-sm btn-info" id="btnExport">Backup JSON</button>
+        <button type="button" class="btn-sm" id="btnImport">Restore</button>
+        <input id="importFile" type="file" accept=".json" class="hidden" />
       </div>
     </div>
-    <nav>
-      <button class="tab-btn active" data-tab="overview" onclick="switchTab('overview')">Overview</button>
-      <button class="tab-btn" data-tab="savings" onclick="switchTab('savings')">Savings</button>
-      <button class="tab-btn" data-tab="loans" onclick="switchTab('loans')">Loans</button>
-      <button class="tab-btn" data-tab="members" onclick="switchTab('members')">Members</button>
+    <nav id="tabsNav">
+      <button type="button" class="tab-btn active" data-tab="overview">Overview</button>
+      <button type="button" class="tab-btn" data-tab="savings">Savings</button>
+      <button type="button" class="tab-btn" data-tab="loans">Loans</button>
+      <button type="button" class="tab-btn" data-tab="members">Members</button>
     </nav>
   </header>
 
   <main>
+    <div id="errBox"></div>
+
     <section id="tab-overview">
       <div class="grid" id="overviewStats"></div>
       <div class="panel">
         <div class="toolbar">
-          <button class="btn-primary" onclick="switchTab('savings')">Open Savings (Paid / Unpaid)</button>
-          <button class="btn-info" onclick="switchTab('loans')">Open Loans</button>
-          <button class="btn-warn" onclick="seedStarterLoans()">Add Sample Loan (Demo)</button>
+          <button type="button" class="btn-primary" data-go="savings">Open Savings (Paid / Unpaid)</button>
+          <button type="button" class="btn-info" data-go="loans">Open Loans</button>
+          <button type="button" class="btn-warn" id="btnSeedLoan">Add Sample Loan (Demo)</button>
         </div>
-        <div class="note">Tip: Use <strong>Backup JSON</strong> before making big changes. Data persists per browser origin.</div>
+        <div class="note">Tip: Use <strong>Backup JSON</strong> before big edits.</div>
       </div>
     </section>
 
@@ -185,28 +87,19 @@
       <div class="grid" id="savingsStats"></div>
       <div class="panel">
         <div class="toolbar">
-          <label for="cycleSelect">Cycle:</label>
-          <select id="cycleSelect" onchange="renderSavings()"></select>
-          <input id="newCycleInput" placeholder="e.g. 2027-01" style="width:120px" />
-          <button class="btn-sm btn-info" onclick="addCycle()">+ Cycle</button>
-          <select id="paidFilter" onchange="renderSavings()">
+          <select id="cycleSelect"></select>
+          <input id="newCycleInput" placeholder="e.g. 2027-01" style="width:115px" />
+          <button type="button" class="btn-sm btn-info" id="btnAddCycle">+ Cycle</button>
+          <select id="paidFilter">
             <option value="all">All Members</option>
             <option value="paid">Paid Only</option>
             <option value="unpaid">Not Paid Only</option>
           </select>
-          <input id="savingsSearch" placeholder="Search member..." oninput="renderSavings()" />
+          <input id="savingsSearch" placeholder="Search member..." />
         </div>
         <div class="table-wrap">
           <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Member</th>
-                <th>Status</th>
-                <th>Amount (KES)</th>
-                <th>Action</th>
-              </tr>
-            </thead>
+            <thead><tr><th>#</th><th>Member</th><th>Status</th><th>Amount (KES)</th><th>Action</th></tr></thead>
             <tbody id="savingsBody"></tbody>
           </table>
         </div>
@@ -216,26 +109,16 @@
     <section id="tab-loans" class="hidden">
       <div class="grid" id="loanStats"></div>
       <div class="panel">
-        <form class="toolbar" onsubmit="createLoan(event)">
+        <form class="toolbar" id="loanForm">
           <select id="loanMember" required></select>
-          <input id="loanPrincipal" type="number" min="1" step="any" placeholder="Principal (KES)" required style="width:140px" />
-          <input id="loanRate" type="number" min="0" step="any" value="10" placeholder="Interest %" style="width:110px" />
+          <input id="loanPrincipal" type="number" min="1" step="any" placeholder="Principal (KES)" required style="width:135px" />
+          <input id="loanRate" type="number" min="0" step="any" value="10" style="width:90px" />
           <input id="loanDue" type="date" />
-          <button class="btn-primary" type="submit">+ New Loan</button>
+          <button type="submit" class="btn-primary">+ New Loan</button>
         </form>
         <div class="table-wrap">
           <table>
-            <thead>
-              <tr>
-                <th>Member</th>
-                <th>Principal</th>
-                <th>Total Due</th>
-                <th>Paid</th>
-                <th>Balance</th>
-                <th>Status</th>
-                <th>Action</th>
-              </tr>
-            </thead>
+            <thead><tr><th>Member</th><th>Principal</th><th>Total Due</th><th>Paid</th><th>Balance</th><th>Status</th><th>Action</th></tr></thead>
             <tbody id="loansBody"></tbody>
           </table>
         </div>
@@ -244,21 +127,14 @@
 
     <section id="tab-members" class="hidden">
       <div class="panel">
-        <form class="toolbar" onsubmit="addMember(event)">
+        <form class="toolbar" id="memberForm">
           <input id="newMemberName" placeholder="Full member name" required />
-          <input id="defaultContribution" type="number" min="0" step="any" value="1000" style="width:130px" />
-          <button class="btn-primary" type="submit">+ Add Member</button>
+          <input id="defaultContribution" type="number" min="0" step="any" value="1000" style="width:120px" />
+          <button type="submit" class="btn-primary">+ Add Member</button>
         </form>
         <div class="table-wrap">
           <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Name</th>
-                <th>Default Contribution</th>
-                <th>Action</th>
-              </tr>
-            </thead>
+            <thead><tr><th>#</th><th>Name</th><th>Contribution</th><th>Action</th></tr></thead>
             <tbody id="membersBody"></tbody>
           </table>
         </div>
@@ -268,286 +144,229 @@
 
   <script>
     const STORAGE_KEY = 'imani_chama_v1';
-    const DEFAULT_MEMBERS = [
-      'Lucy Wangare', 'Chairman Mwangi', 'Member 03', 'Member 04', 'Member 05',
-      'Member 06', 'Member 07', 'Member 08', 'Member 09', 'Member 10',
-      'Member 11', 'Member 12', 'Member 13', 'Member 14', 'Member 15',
-      'Member 16', 'Member 17', 'Member 18', 'Member 19', 'Member 20',
-      'Member 21', 'Member 22', 'Member 23', 'Member 24', 'Member 25',
-      'Member 26', 'Member 27', 'Member 28', 'Member 29', 'Member 30',
-      'Member 31', 'Member 32', 'Member 33', 'Member 34', 'Member 35',
-      'Member 36', 'Member 37', 'Member 38', 'Member 39'
+    const NAMES = [
+      'Lucy Wangare','Chairman Mwangi','Member 03','Member 04','Member 05','Member 06','Member 07',
+      'Member 08','Member 09','Member 10','Member 11','Member 12','Member 13','Member 14','Member 15',
+      'Member 16','Member 17','Member 18','Member 19','Member 20'
     ];
 
-    function defaultState() {
+    function showErr(msg) {
+      const box = document.getElementById('errBox');
+      box.style.display = 'block';
+      box.textContent = 'App error: ' + msg;
+    }
+    window.addEventListener('error', e => showErr(e.message || 'Script error'));
+
+    function seedState() {
       const cycle = '2026-12';
-      const members = DEFAULT_MEMBERS.map((name, i) => ({
-        id: 'm_' + (i + 1),
-        name,
-        contribution: 1000
-      }));
+      const members = NAMES.map((name, i) => ({ id: 'm_' + (i+1), name, contribution: 1000 }));
       const savings = { [cycle]: {} };
-      members.forEach((m, idx) => {
-        savings[cycle][m.id] = { paid: idx < 5, amount: m.contribution };
-      });
-      return {
-        cycles: [cycle],
-        members,
-        savings,
-        loans: []
-      };
+      members.forEach((m, i) => { savings[cycle][m.id] = { paid: i < 3, amount: m.contribution }; });
+      return { cycles: [cycle], members, savings, loans: [] };
     }
 
-    let state = loadState();
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return defaultState();
-        const parsed = JSON.parse(raw);
-        return {
-          cycles: Array.isArray(parsed.cycles) && parsed.cycles.length ? parsed.cycles : ['2026-12'],
-          members: Array.isArray(parsed.members) && parsed.members.length ? parsed.members : defaultState().members,
-          savings: parsed.savings && typeof parsed.savings === 'object' ? parsed.savings : {},
-          loans: Array.isArray(parsed.loans) ? parsed.loans : []
-        };
-      } catch {
-        return defaultState();
+    let state = seedState();
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const p = JSON.parse(raw);
+        if (p && Array.isArray(p.members) && p.members.length) {
+          state = {
+            cycles: Array.isArray(p.cycles) && p.cycles.length ? p.cycles : ['2026-12'],
+            members: p.members,
+            savings: p.savings && typeof p.savings === 'object' ? p.savings : {},
+            loans: Array.isArray(p.loans) ? p.loans : []
+          };
+        }
       }
-    }
+    } catch (_) {}
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      document.getElementById('statusLine').textContent =
-        `Saved • ${state.members.length} members • ${state.loans.length} loans`;
-    }
+    const fmt = n => Number(n || 0).toLocaleString('en-KE', { maximumFractionDigits: 0 });
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-    function fmt(n) {
-      return Number(n || 0).toLocaleString('en-KE', { maximumFractionDigits: 0 });
+    function save() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+      document.getElementById('statusLine').textContent = `Ready • ${state.members.length} members • ${state.loans.length} loans`;
     }
 
     function switchTab(tab) {
-      document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
-      document.getElementById('tab-' + tab).classList.remove('hidden');
-      document.querySelectorAll('.tab-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.tab === tab);
-      });
+      document.querySelectorAll('main > section').forEach(s => s.classList.toggle('hidden', s.id !== 'tab-' + tab));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
       renderAll();
     }
 
     function renderAll() {
-      saveState();
-      renderCycleSelect();
-      renderOverview();
-      renderSavings();
-      renderLoans();
-      renderMembers();
-    }
-
-    function renderCycleSelect() {
+      save();
       const sel = document.getElementById('cycleSelect');
-      const prev = sel.value || state.cycles[state.cycles.length - 1];
-      sel.innerHTML = state.cycles.map(c => `<option value="${c}">${c}</option>`).join('');
-      sel.value = state.cycles.includes(prev) ? prev : state.cycles[state.cycles.length - 1];
-      const cycle = sel.value;
-      if (!state.savings[cycle]) state.savings[cycle] = {};
+      const curCycle = sel.value && state.cycles.includes(sel.value) ? sel.value : state.cycles[state.cycles.length - 1];
+      sel.innerHTML = state.cycles.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+      sel.value = curCycle;
+      if (!state.savings[curCycle]) state.savings[curCycle] = {};
       state.members.forEach(m => {
-        if (!state.savings[cycle][m.id]) {
-          state.savings[cycle][m.id] = { paid: false, amount: m.contribution };
-        }
+        if (!state.savings[curCycle][m.id]) state.savings[curCycle][m.id] = { paid: false, amount: m.contribution };
       });
-    }
 
-    function addCycle() {
-      const input = document.getElementById('newCycleInput');
-      const val = input.value.trim();
-      if (!val) return;
-      if (!state.cycles.includes(val)) state.cycles.push(val);
-      input.value = '';
-      renderCycleSelect();
-      document.getElementById('cycleSelect').value = val;
-      renderAll();
-    }
-
-    function renderOverview() {
-      const cycle = state.cycles[state.cycles.length - 1];
-      const rec = state.savings[cycle] || {};
-      const paidCount = state.members.filter(m => rec[m.id]?.paid).length;
-      const unpaidCount = state.members.length - paidCount;
-      const totalSaved = Object.values(state.savings).reduce((sum, cObj) =>
-        sum + Object.values(cObj || {}).reduce((s, item) => s + (item.paid ? Number(item.amount || 0) : 0), 0), 0);
-      const loanBalance = state.loans.reduce((sum, l) => sum + Math.max(0, l.totalDue - l.paid), 0);
+      const rec = state.savings[curCycle];
+      const paidCnt = state.members.filter(m => rec[m.id]?.paid).length;
+      const unpaidCnt = state.members.length - paidCnt;
+      const collected = state.members.reduce((s, m) => s + (rec[m.id]?.paid ? Number(rec[m.id].amount || 0) : 0), 0);
+      const totalSaved = Object.values(state.savings).reduce((s, cObj) =>
+        s + Object.values(cObj || {}).reduce((a, x) => a + (x.paid ? Number(x.amount || 0) : 0), 0), 0);
+      const loanBal = state.loans.reduce((s, l) => s + Math.max(0, l.totalDue - l.paid), 0);
 
       document.getElementById('overviewStats').innerHTML = `
-        <div class="stat"><div class="k">Total Savings (All Cycles)</div><div class="v">KES ${fmt(totalSaved)}</div></div>
-        <div class="stat"><div class="k">Cycle ${cycle} Paid / Unpaid</div><div class="v">${paidCount} / ${unpaidCount}</div></div>
+        <div class="stat"><div class="k">Total Savings</div><div class="v">KES ${fmt(totalSaved)}</div></div>
+        <div class="stat"><div class="k">${esc(curCycle)} Paid / Unpaid</div><div class="v">${paidCnt} / ${unpaidCnt}</div></div>
         <div class="stat"><div class="k">Active Loans</div><div class="v">${state.loans.filter(l => l.totalDue > l.paid).length}</div></div>
-        <div class="stat"><div class="k">Outstanding Loan Balance</div><div class="v">KES ${fmt(loanBalance)}</div></div>
+        <div class="stat"><div class="k">Loan Balance</div><div class="v">KES ${fmt(loanBal)}</div></div>
       `;
-    }
-
-    function renderSavings() {
-      const cycle = document.getElementById('cycleSelect').value || state.cycles[0];
-      const filter = document.getElementById('paidFilter').value;
-      const q = (document.getElementById('savingsSearch').value || '').toLowerCase().trim();
-      const rec = state.savings[cycle] || {};
-
-      const rows = state.members
-        .map((m, idx) => ({ m, idx, entry: rec[m.id] || { paid: false, amount: m.contribution } }))
-        .filter(({ m, entry }) => {
-          if (filter === 'paid' && !entry.paid) return false;
-          if (filter === 'unpaid' && entry.paid) return false;
-          if (q && !m.name.toLowerCase().includes(q)) return false;
-          return true;
-        });
-
-      const paidTotal = state.members.filter(m => rec[m.id]?.paid).length;
-      const unpaidTotal = state.members.length - paidTotal;
-      const collected = state.members.reduce((sum, m) => sum + (rec[m.id]?.paid ? Number(rec[m.id].amount || 0) : 0), 0);
 
       document.getElementById('savingsStats').innerHTML = `
-        <div class="stat"><div class="k">Paid (${cycle})</div><div class="v">${paidTotal}</div></div>
-        <div class="stat"><div class="k">Not Paid (${cycle})</div><div class="v">${unpaidTotal}</div></div>
-        <div class="stat"><div class="k">Collected (${cycle})</div><div class="v">KES ${fmt(collected)}</div></div>
+        <div class="stat"><div class="k">Paid</div><div class="v">${paidCnt}</div></div>
+        <div class="stat"><div class="k">Not Paid</div><div class="v">${unpaidCnt}</div></div>
+        <div class="stat"><div class="k">Collected</div><div class="v">KES ${fmt(collected)}</div></div>
       `;
 
-      document.getElementById('savingsBody').innerHTML = rows.map(({ m, idx, entry }) => `
-        <tr>
-          <td>${idx + 1}</td>
-          <td>${escapeHtml(m.name)}</td>
-          <td><span class="badge ${entry.paid ? 'paid' : 'unpaid'}">${entry.paid ? 'Paid' : 'Not Paid'}</span></td>
-          <td>
-            <input type="number" min="0" step="any" value="${entry.amount}" style="width:105px"
-              onchange="setSavingsAmount('${cycle}','${m.id}',this.value)" />
+      const filter = document.getElementById('paidFilter').value;
+      const q = (document.getElementById('savingsSearch').value || '').toLowerCase().trim();
+      document.getElementById('savingsBody').innerHTML = state.members
+        .map((m, i) => ({ m, i, e: rec[m.id] }))
+        .filter(({ m, e }) => (filter === 'all' || (filter === 'paid' ? e.paid : !e.paid)) && (!q || m.name.toLowerCase().includes(q)))
+        .map(({ m, i, e }) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td>${esc(m.name)}</td>
+            <td><span class="badge ${e.paid ? 'paid' : 'unpaid'}">${e.paid ? 'Paid' : 'Not Paid'}</span></td>
+            <td><input type="number" min="0" value="${Number(e.amount || 0)}" data-amt="${esc(m.id)}" style="width:95px" /></td>
+            <td><button type="button" class="btn-sm ${e.paid ? '' : 'btn-primary'}" data-toggle="${esc(m.id)}">${e.paid ? 'Mark Unpaid' : 'Mark Paid'}</button></td>
+          </tr>
+        `).join('');
+
+      document.getElementById('loanMember').innerHTML = state.members.map(m => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('');
+      document.getElementById('loanStats').innerHTML = `
+        <div class="stat"><div class="k">Loans</div><div class="v">${state.loans.length}</div></div>
+        <div class="stat"><div class="k">Balance</div><div class="v">KES ${fmt(loanBal)}</div></div>
+      `;
+      document.getElementById('loansBody').innerHTML = state.loans.length ? state.loans.map(l => {
+        const bal = Math.max(0, l.totalDue - l.paid);
+        const closed = bal <= 0;
+        const name = state.members.find(m => m.id === l.memberId)?.name || 'Member';
+        return `<tr>
+          <td>${esc(name)}</td><td>KES ${fmt(l.principal)}</td><td>KES ${fmt(l.totalDue)}</td>
+          <td>KES ${fmt(l.paid)}</td><td>KES ${fmt(bal)}</td>
+          <td><span class="badge ${closed ? 'closed-loan' : 'open-loan'}">${closed ? 'Cleared' : 'Active'}</span></td>
+          <td class="row-actions">
+            ${closed ? '' : `<button type="button" class="btn-sm btn-primary" data-repay="${esc(l.id)}">Repay</button>`}
+            <button type="button" class="btn-sm" data-del-loan="${esc(l.id)}">Delete</button>
           </td>
-          <td>
-            <button class="btn-sm ${entry.paid ? '' : 'btn-primary'}" onclick="togglePaid('${cycle}','${m.id}')">
-              ${entry.paid ? 'Mark Unpaid' : 'Mark Paid'}
-            </button>
-          </td>
-        </tr>
+        </tr>`;
+      }).join('') : `<tr><td colspan="7" class="note">No loans yet.</td></tr>`;
+
+      document.getElementById('membersBody').innerHTML = state.members.map((m, i) => `
+        <tr><td>${i + 1}</td><td>${esc(m.name)}</td><td>KES ${fmt(m.contribution)}</td>
+        <td><button type="button" class="btn-sm" data-del-mem="${esc(m.id)}">Remove</button></td></tr>
       `).join('');
     }
 
-    function togglePaid(cycle, memberId) {
-      const cur = state.savings[cycle][memberId] || { paid: false, amount: 1000 };
-      cur.paid = !cur.paid;
-      state.savings[cycle][memberId] = cur;
-      renderAll();
-    }
+    document.getElementById('tabsNav').addEventListener('click', e => {
+      const btn = e.target.closest('[data-tab]');
+      if (btn) switchTab(btn.dataset.tab);
+    });
+    document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.go)));
 
-    function setSavingsAmount(cycle, memberId, val) {
-      const cur = state.savings[cycle][memberId] || { paid: false, amount: 1000 };
-      cur.amount = Number(val || 0);
-      state.savings[cycle][memberId] = cur;
-      renderAll();
-    }
-
-    function renderLoans() {
-      const sel = document.getElementById('loanMember');
-      sel.innerHTML = state.members.map(m => `<option value="${m.id}">${escapeHtml(m.name)}</option>`).join('');
-
-      const totalPrincipal = state.loans.reduce((s, l) => s + l.principal, 0);
-      const totalBalance = state.loans.reduce((s, l) => s + Math.max(0, l.totalDue - l.paid), 0);
-
-      document.getElementById('loanStats').innerHTML = `
-        <div class="stat"><div class="k">Total Loans</div><div class="v">${state.loans.length}</div></div>
-        <div class="stat"><div class="k">Principal Issued</div><div class="v">KES ${fmt(totalPrincipal)}</div></div>
-        <div class="stat"><div class="k">Balance Remaining</div><div class="v">KES ${fmt(totalBalance)}</div></div>
-      `;
-
-      const body = document.getElementById('loansBody');
-      if (!state.loans.length) {
-        body.innerHTML = `<tr><td colspan="7" class="note">No loans recorded yet. Use <strong>+ New Loan</strong> above to add one.</td></tr>`;
-        return;
+    document.getElementById('btnSeedLoan').addEventListener('click', () => {
+      if (!state.loans.length && state.members.length) {
+        state.loans.push({ id: 'l_' + Date.now(), memberId: state.members[0].id, principal: 10000, totalDue: 11000, paid: 3000 });
       }
+      switchTab('loans');
+    });
 
-      body.innerHTML = state.loans.map(l => {
-        const balance = Math.max(0, l.totalDue - l.paid);
-        const closed = balance <= 0;
-        const memberName = state.members.find(m => m.id === l.memberId)?.name || 'Member';
-        return `
-          <tr>
-            <td>${escapeHtml(memberName)}</td>
-            <td>KES ${fmt(l.principal)}</td>
-            <td>KES ${fmt(l.totalDue)}</td>
-            <td>KES ${fmt(l.paid)}</td>
-            <td>KES ${fmt(balance)}</td>
-            <td><span class="badge ${closed ? 'closed-loan' : 'open-loan'}">${closed ? 'Cleared' : 'Active'}</span></td>
-            <td class="row-actions">
-              ${closed ? '' : `<button class="btn-sm btn-primary" onclick="repayLoan('${l.id}')">Record Repayment</button>`}
-              <button class="btn-sm" onclick="deleteLoan('${l.id}')">Delete</button>
-            </td>
-          </tr>
-        `;
-      }).join('');
-    }
+    document.getElementById('btnAddCycle').addEventListener('click', () => {
+      const v = document.getElementById('newCycleInput').value.trim();
+      if (!v) return;
+      if (!state.cycles.includes(v)) state.cycles.push(v);
+      document.getElementById('cycleSelect').value = v;
+      document.getElementById('newCycleInput').value = '';
+      renderAll();
+    });
 
-    function createLoan(e) {
+    ['cycleSelect', 'paidFilter'].forEach(id => document.getElementById(id).addEventListener('change', renderAll));
+    document.getElementById('savingsSearch').addEventListener('input', renderAll);
+
+    document.getElementById('savingsBody').addEventListener('click', e => {
+      const btn = e.target.closest('[data-toggle]');
+      if (!btn) return;
+      const cycle = document.getElementById('cycleSelect').value;
+      const cur = state.savings[cycle][btn.dataset.toggle] || { paid: false, amount: 1000 };
+      cur.paid = !cur.paid;
+      renderAll();
+    });
+    document.getElementById('savingsBody').addEventListener('change', e => {
+      const inp = e.target.closest('[data-amt]');
+      if (!inp) return;
+      const cycle = document.getElementById('cycleSelect').value;
+      state.savings[cycle][inp.dataset.amt].amount = Number(inp.value || 0);
+      renderAll();
+    });
+
+    document.getElementById('loanForm').addEventListener('submit', e => {
       e.preventDefault();
-      const memberId = document.getElementById('loanMember').value;
       const principal = Number(document.getElementById('loanPrincipal').value || 0);
       const rate = Number(document.getElementById('loanRate').value || 0);
-      const dueDate = document.getElementById('loanDue').value || '';
       if (principal <= 0) return;
-
-      state.loans.push({
-        id: 'l_' + Date.now(),
-        memberId,
-        principal,
-        totalDue: principal * (1 + rate / 100),
-        paid: 0,
-        dueDate
-      });
+      state.loans.push({ id: 'l_' + Date.now(), memberId: document.getElementById('loanMember').value, principal, totalDue: principal * (1 + rate / 100), paid: 0 });
       document.getElementById('loanPrincipal').value = '';
       renderAll();
-    }
+    });
 
-    function repayLoan(id) {
-      const loan = state.loans.find(l => l.id === id);
-      if (!loan) return;
-      const bal = Math.max(0, loan.totalDue - loan.paid);
-      const input = prompt(`Remaining balance: KES ${fmt(bal)}. Enter repayment amount:`, String(bal));
-      if (input === null) return;
-      const amt = Number(input);
-      if (!Number.isFinite(amt) || amt <= 0) return;
-      loan.paid = Math.min(loan.totalDue, loan.paid + amt);
-      renderAll();
-    }
-
-    function deleteLoan(id) {
-      state.loans = state.loans.filter(l => l.id !== id);
-      renderAll();
-    }
-
-    function seedStarterLoans() {
-      if (!state.loans.length && state.members.length) {
-        state.loans.push({
-          id: 'l_demo_1',
-          memberId: state.members[0].id,
-          principal: 10000,
-          totalDue: 11000,
-          paid: 3000,
-          dueDate: '2027-02-28'
-        });
-        switchTab('loans');
+    document.getElementById('loansBody').addEventListener('click', e => {
+      const repay = e.target.closest('[data-repay]');
+      if (repay) {
+        const l = state.loans.find(x => x.id === repay.dataset.repay);
+        if (!l) return;
+        const bal = Math.max(0, l.totalDue - l.paid);
+        const amt = Number(prompt(`Remaining: KES ${fmt(bal)}. Repayment amount:`, String(bal)) || 0);
+        if (amt > 0) { l.paid = Math.min(l.totalDue, l.paid + amt); renderAll(); }
+        return;
       }
-    }
+      const del = e.target.closest('[data-del-loan]');
+      if (del) { state.loans = state.loans.filter(x => x.id !== del.dataset.delLoan); renderAll(); }
+    });
 
-    function renderMembers() {
-      document.getElementById('membersBody').innerHTML = state.members.map((m, i) => `
-        <tr>
-          <td>${i + 1}</td>
-          <td>${escapeHtml(m.name)}</td>
-          <td>KES ${fmt(m.contribution)}</td>
-          <td><button class="btn-sm" onclick="removeMember('${m.id}')">Remove</button></td>
-        </tr>
-      `).join('');
-    }
-
-    function addMember(e) {
+    document.getElementById('memberForm').addEventListener('submit', e => {
       e.preventDefault();
       const name = document.getElementById('newMemberName').value.trim();
-      const contribution = Number(document.getElementById('defaultContribution').value || 1000);
       if (!name) return;
-      state.members.push({ id: 'm_' + Date.now(), name
+      state.members.push({ id: 'm_' + Date.now(), name, contribution: Number(document.getElementById('defaultContribution').value || 1000) });
+      document.getElementById('newMemberName').value = '';
+      renderAll();
+    });
+    document.getElementById('membersBody').addEventListener('click', e => {
+      const del = e.target.closest('[data-del-mem]');
+      if (del) { state.members = state.members.filter(m => m.id !== del.dataset.delMem); renderAll(); }
+    });
+
+    document.getElementById('btnExport').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'imani-chama-backup.json'; a.click();
+      URL.revokeObjectURL(url);
+    });
+    document.getElementById('btnImport').addEventListener('click', () => document.getElementById('importFile').click());
+    document.getElementById('importFile').addEventListener('change', e => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const p = JSON.parse(String(r.result));
+          if (p && Array.isArray(p.members)) { state = { cycles: p.cycles || ['2026-12'], members: p.members, savings: p.savings || {}, loans: p.loans || [] }; renderAll(); }
+        } catch (_) { showErr('Invalid JSON file'); }
+      };
+      r.readAsText(f);
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
