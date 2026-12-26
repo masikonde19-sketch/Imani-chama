@@ -7,103 +7,40 @@
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     :root {
-      --bg: #0b1220;
-      --panel: #131c2e;
-      --panel-2: #1b2740;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --ok: #22c55e;
-      --no: #ef4444;
-      --scan: #f59e0b;
-      --line: #2a3958;
+      --bg: #0b1220; --panel: #131c2e; --panel-2: #1b2740; --text: #f1f5f9;
+      --muted: #94a3b8; --ok: #22c55e; --no: #ef4444; --scan: #f59e0b; --line: #2a3958;
     }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding-bottom: 56px;
-    }
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: var(--bg);
-      border-bottom: 1px solid var(--line);
-      padding: 10px 12px;
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-    button, input, textarea {
-      font: inherit;
-      color: var(--text);
-      background: var(--panel-2);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 9px 12px;
-    }
-    button {
-      cursor: pointer;
-      font-weight: 600;
-      touch-action: manipulation;
-    }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); padding-bottom: 120px; }
+    header { position: sticky; top: 0; z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line); padding: 10px 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    button, input, textarea { font: inherit; color: var(--text); background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; }
+    button { cursor: pointer; font-weight: 600; touch-action: manipulation; }
     .btn-scan { background: var(--scan); color: #1a1200; border-color: var(--scan); }
     .tab.active { background: var(--ok); color: #052e16; border-color: var(--ok); }
-    main { max-width: 960px; margin: 12px auto; padding: 0 12px; }
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      overflow: hidden;
-    }
-    .toolbar {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      padding: 10px;
-      border-bottom: 1px solid var(--line);
-    }
+    main { max-width: 1020px; margin: 12px auto; padding: 0 12px; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; padding: 10px; border-bottom: 1px solid var(--line); }
     .toolbar input { flex: 1; min-width: 150px; }
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    th, td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; }
-    th { color: var(--muted); font-size: 0.78rem; }
-    .toggle {
-      width: 44px;
-      height: 36px;
-      padding: 0;
-      font-size: 1.05rem;
-      border-radius: 8px;
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 9px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+    th { color: var(--muted); font-size: 0.76rem; }
+    .link-name { background: none; border: none; color: #7dd3fc; padding: 0; font-weight: 600; text-align: left; }
+    .toggle { width: 42px; height: 34px; padding: 0; font-size: 1rem; border-radius: 8px; }
     .toggle.ok { background: rgba(34, 197, 94, 0.2); color: #86efac; border-color: var(--ok); }
     .toggle.no { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border-color: var(--no); }
-    .mini { padding: 6px 9px; font-size: 0.8rem; }
+    .mini { padding: 6px 9px; font-size: 0.78rem; }
     .hidden { display: none; }
-    .modal {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.82);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 12px;
-      z-index: 40;
-    }
+    .bottom-strip { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; background: #090f1b; border-top: 1px solid var(--line); padding: 8px 10px; }
+    .bottom-title { font-size: 0.72rem; color: var(--muted); margin-bottom: 6px; }
+    .bottom-grid { display: flex; gap: 6px; overflow-x: auto; }
+    .chip-btn { padding: 6px 10px; font-size: 0.78rem; white-space: nowrap; border-radius: 999px; }
+    .modal { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.84); display: none; align-items: center; justify-content: center; padding: 12px; z-index: 40; }
     .modal.open { display: flex; }
-    .sheet {
-      width: 100%;
-      max-width: 540px;
-      max-height: 90vh;
-      overflow-y: auto;
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 14px;
-    }
+    .sheet { width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
     .sheet-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+    .field label { font-size: 0.78rem; color: var(--muted); }
     .preview { width: 100%; max-height: 190px; object-fit: contain; border-radius: 8px; margin: 8px 0; background: #070c16; }
     .status { color: var(--muted); font-size: 0.84rem; margin: 8px 0; }
   </style>
@@ -113,6 +50,7 @@
     <button type="button" class="btn-scan" id="openScan">Scan Photo</button>
     <button type="button" class="tab active" data-view="savings">Savings (✓/✕)</button>
     <button type="button" class="tab" data-view="loans">Loans</button>
+    <button type="button" class="tab" data-view="profiles">Profiles</button>
     <button type="button" id="exportBtn">Export</button>
     <button type="button" id="importBtn">Import</button>
     <input type="file" id="importFile" accept=".json" class="hidden" />
@@ -126,7 +64,7 @@
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>#</th><th>Member</th><th>Paid</th></tr></thead>
+          <thead><tr><th>#</th><th>Member</th><th>Status</th></tr></thead>
           <tbody id="savRows"></tbody>
         </table>
       </div>
@@ -139,12 +77,39 @@
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Member</th><th>Borrowed</th><th>Paid</th><th>Balance</th><th>Date</th><th></th></tr></thead>
+          <thead><tr><th>Member</th><th>Borrowed</th><th>Paid</th><th>Balance</th><th>Start</th><th>Duration</th><th>Due Date</th><th></th></tr></thead>
           <tbody id="loanRows"></tbody>
         </table>
       </div>
     </section>
+
+    <section id="view-profiles" class="card hidden">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Member</th><th>Paid Cycles</th><th>Borrowed</th><th>Balance</th><th>Profile</th></tr></thead>
+          <tbody id="profRows"></tbody>
+        </table>
+      </div>
+    </section>
   </main>
+
+  <div class="bottom-strip">
+    <div class="bottom-title">Quick Profiles (9 Core Members)</div>
+    <div class="bottom-grid" id="bottomNine"></div>
+  </div>
+
+  <div class="modal" id="profileModal">
+    <div class="sheet">
+      <div class="sheet-top">
+        <strong id="pmName">Member Profile</strong>
+        <button type="button" class="mini" id="closeProfile">Close</button>
+      </div>
+      <div class="field"><label>Phone</label><input id="pmPhone" /></div>
+      <div class="field"><label>Notes</label><input id="pmNotes" /></div>
+      <div class="status" id="pmSummary"></div>
+      <button type="button" class="tab active mini" id="saveProfile">Save Profile</button>
+    </div>
+  </div>
 
   <div class="modal" id="scanModal">
     <div class="sheet">
@@ -154,8 +119,8 @@
       </div>
       <input type="file" id="photoInput" accept="image/*" capture="environment" style="width:100%" />
       <img id="photoPreview" class="preview hidden" alt="Preview" />
-      <div class="status" id="scanStatus">Choose or take a photo. OCR reads text when online; review lines before applying.</div>
-      <textarea id="scanText" rows="5" style="width:100%" placeholder="Scanned lines appear here (or paste lines to test)..."></textarea>
+      <div class="status" id="scanStatus">X in savings = Paid (✓), blank = Not paid (✕). Loans add with start date, duration, and due date.</div>
+      <textarea id="scanText" rows="6" style="width:100%" placeholder="Example:&#10;Isaac Mbuthia X&#10;Machiri&#10;Ndichu loan 100000 30d"></textarea>
       <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
         <button type="button" class="btn-scan" id="applyScan">Auto-Update Now</button>
         <button type="button" class="mini" id="clearScan">Clear</button>
@@ -164,60 +129,98 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'imani_chama_fresh_v1';
+    const STORAGE_KEY = 'imani_chama_v5_final';
 
-    const SEED_MEMBERS = [
-      'USA', 'Mwangi Ndung\'u', 'Sammy Mali', 'Gacheri', 'Isaac Mbuthia', 'Machiri',
-      'Shobel', 'Kabola', 'Waigayo', 'John Chege', 'Mama Ndurgu', 'Murgai',
-      'James Mburu', 'Kiiru', 'Masikonde', 'Mwangi Tumuti', 'Joseph Kinyanjui',
-      'Peter Mauche', 'Mrs Nderitu', 'Bob', 'Mrs Wahome', 'Wachira Tumuti',
-      'Chairman Mwangi', 'Kanake', 'Muthua', 'Wanjau', 'Maahu', 'Maina Kahiro',
-      'Charles Fundi', 'Simon Githeka', 'Mama Kangethe', 'Kuria', 'Kanja',
-      'Paty Ndeguda', 'Muchai', 'Ndichu', 'Pst Mbugua', 'KAB', 'David Njeru'
+    // X = paid (true), blank = not paid (false) based on grid photos
+    const SEED_SAVINGS = [
+      ['USA', true], ['Mwangi Ndung\'u', true], ['Sammy Mali', true], ['Gacheri', true],
+      ['Isaac Mbuthia', true], ['Machiri', true], ['Shobel', true], ['Kabola', true],
+      ['Waigayo', true], ['John Chege', true], ['Mama Ndurgu', true], ['Murgai', true],
+      ['James Mburu', true], ['Kiiru', true], ['Masikonde', true], ['Mwangi Tumuti', true],
+      ['Joseph Kinyanjui', true], ['Peter Mauche', true], ['Mrs Nderitu', true], ['Bob', true],
+      ['Mrs Wahome', true], ['Wachira Tumuti', true], ['Chairman Mwangi', true], ['Kanake', true],
+      ['Muthua', true], ['Wanjau', true], ['Maahu', true], ['Maina Kahiro', true],
+      ['Charles Fundi', true], ['Simon Githeka', true], ['Mama Kangethe', true], ['Kuria', true],
+      ['Kanja', true], ['Paty Ndeguda', true], ['Muchai', true], ['Ndichu', true],
+      ['Pst Mbugua', true], ['KAB', true], ['David Njeru', true]
+    ];
+
+    const BOTTOM_NINE = [
+      'Lucy Wangare', 'Chairman Mwangi', 'Sammy Mali', 'Mama Kangethe', 'James Mburu',
+      'Masikonde', 'Pst Mbugua', 'Ndichu', 'Kuria'
     ];
 
     const SEED_LOANS = [
-      { id: 'l1', member: 'Kuria', borrowed: 80000, paid: 0, date: '2026-10-25' },
-      { id: 'l2', member: 'Ndichu', borrowed: 100000, paid: 0, date: '2026-10-27' },
-      { id: 'l3', member: 'Maahu', borrowed: 30000, paid: 0, date: '2026-10-16' },
-      { id: 'l4', member: 'Mama Kangothe', borrowed: 100000, paid: 0, date: '2026-11-02' },
-      { id: 'l5', member: 'Murgai', borrowed: 100000, paid: 0, date: '2026-11-04' },
-      { id: 'l6', member: 'Mwangi Joseph', borrowed: 70000, paid: 0, date: '2026-11-18' },
-      { id: 'l7', member: 'Mama Ndurgu', borrowed: 100000, paid: 0, date: '2026-11-18' },
-      { id: 'l8', member: 'Wanjau', borrowed: 100000, paid: 0, date: '2026-11-27' },
-      { id: 'l9', member: 'Muthua', borrowed: 100000, paid: 0, date: '2026-12-02' },
-      { id: 'l10', member: 'Pst Mbugua', borrowed: 100000, paid: 0, date: '2026-12-02' },
-      { id: 'l11', member: 'Kiiru', borrowed: 100000, paid: 0, date: '2026-12-02' },
-      { id: 'l12', member: 'Gacheri', borrowed: 100000, paid: 0, date: '2026-12-10' },
-      { id: 'l13', member: 'Simon', borrowed: 100000, paid: 0, date: '2026-12-10' },
-      { id: 'l14', member: 'Kinyanjui', borrowed: 100000, paid: 0, date: '2026-12-10' },
-      { id: 'l15', member: 'Wachira Tumuti', borrowed: 50000, paid: 0, date: '2026-12-09' },
-      { id: 'l16', member: 'Kuria', borrowed: 80000, paid: 0, date: '2026-12-22' },
-      { id: 'l17', member: 'Sammy Mali', borrowed: 100000, paid: 100000, date: '2026-05-19' },
-      { id: 'l18', member: 'Waigayo', borrowed: 60000, paid: 60000, date: '2026-06-02' },
-      { id: 'l19', member: 'Lucy Wangare', borrowed: 100000, paid: 67000, date: '2026-08-26' },
-      { id: 'l20', member: 'Machiri', borrowed: 100000, paid: 25000, date: '2026-09-04' },
-      { id: 'l21', member: 'John Chege', borrowed: 100000, paid: 25000, date: '2026-09-04' },
-      { id: 'l22', member: 'Kim KAB', borrowed: 100000, paid: 50000, date: '2026-09-09' },
-      { id: 'l23', member: 'Muchai', borrowed: 100000, paid: 50000, date: '2026-09-17' },
-      { id: 'l24', member: 'James Mburu', borrowed: 100000, paid: 32600, date: '2026-09-22' },
-      { id: 'l25', member: 'Masikonde', borrowed: 100000, paid: 35000, date: '2026-09-22' },
-      { id: 'l26', member: 'Chairman Mwangi', borrowed: 100000, paid: 25000, date: '2026-09-22' }
+      { id: 'l1', member: 'Kuria', borrowed: 80000, paid: 0, startDate: '2026-10-25', durationDays: 30 },
+      { id: 'l2', member: 'Ndichu', borrowed: 100000, paid: 0, startDate: '2026-10-27', durationDays: 30 },
+      { id: 'l3', member: 'Maahu', borrowed: 30000, paid: 0, startDate: '2026-10-16', durationDays: 30 },
+      { id: 'l4', member: 'Mama Kangothe', borrowed: 100000, paid: 0, startDate: '2026-11-02', durationDays: 30 },
+      { id: 'l5', member: 'Murgai', borrowed: 100000, paid: 0, startDate: '2026-11-04', durationDays: 30 },
+      { id: 'l6', member: 'Mwangi Joseph', borrowed: 70000, paid: 0, startDate: '2026-11-18', durationDays: 30 },
+      { id: 'l7', member: 'Mama Ndurgu', borrowed: 100000, paid: 0, startDate: '2026-11-18', durationDays: 30 },
+      { id: 'l8', member: 'Wanjau', borrowed: 100000, paid: 0, startDate: '2026-11-27', durationDays: 30 },
+      { id: 'l9', member: 'Muthua', borrowed: 100000, paid: 0, startDate: '2026-12-02', durationDays: 30 },
+      { id: 'l10', member: 'Pst Mbugua', borrowed: 100000, paid: 0, startDate: '2026-12-02', durationDays: 30 },
+      { id: 'l11', member: 'Kiiru', borrowed: 100000, paid: 0, startDate: '2026-12-02', durationDays: 30 },
+      { id: 'l12', member: 'Gacheri', borrowed: 100000, paid: 0, startDate: '2026-12-10', durationDays: 30 },
+      { id: 'l13', member: 'Simon', borrowed: 100000, paid: 0, startDate: '2026-12-10', durationDays: 30 },
+      { id: 'l14', member: 'Kinyanjui', borrowed: 100000, paid: 0, startDate: '2026-12-10', durationDays: 30 },
+      { id: 'l15', member: 'Wachira Tumuti', borrowed: 50000, paid: 0, startDate: '2026-12-09', durationDays: 30 },
+      { id: 'l16', member: 'Kuria', borrowed: 80000, paid: 0, startDate: '2026-12-22', durationDays: 30 },
+      { id: 'l17', member: 'Sammy Mali', borrowed: 100000, paid: 100000, startDate: '2026-05-19', durationDays: 30 },
+      { id: 'l18', member: 'Waigayo', borrowed: 60000, paid: 60000, startDate: '2026-06-02', durationDays: 30 },
+      { id: 'l19', member: 'Lucy Wangare', borrowed: 100000, paid: 67000, startDate: '2026-08-26', durationDays: 30 },
+      { id: 'l20', member: 'Machiri', borrowed: 100000, paid: 25000, startDate: '2026-09-04', durationDays: 30 },
+      { id: 'l21', member: 'John Chege', borrowed: 100000, paid: 25000, startDate: '2026-09-04', durationDays: 30 },
+      { id: 'l22', member: 'Kim KAB', borrowed: 100000, paid: 50000, startDate: '2026-09-09', durationDays: 30 },
+      { id: 'l23', member: 'Muchai', borrowed: 100000, paid: 50000, startDate: '2026-09-17', durationDays: 30 },
+      { id: 'l24', member: 'James Mburu', borrowed: 100000, paid: 32600, startDate: '2026-09-22', durationDays: 30 },
+      { id: 'l25', member: 'Masikonde', borrowed: 100000, paid: 35000, startDate: '2026-09-22', durationDays: 30 },
+      { id: 'l26', member: 'Chairman Mwangi', borrowed: 100000, paid: 25000, startDate: '2026-09-22', durationDays: 30 }
     ];
 
     let data = {
-      savings: Object.fromEntries(SEED_MEMBERS.map(n => [n, false])),
+      savings: Object.fromEntries(SEED_SAVINGS),
+      profiles: {},
       loans: SEED_LOANS.map(x => ({ ...x }))
     };
 
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-      if (saved && saved.savings && Array.isArray(saved.loans)) data = saved;
+      if (saved && saved.savings && Array.isArray(saved.loans)) {
+        data = { profiles: {}, ...saved };
+      }
     } catch (_) {}
 
     const save = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (_) {} };
     const fmt = n => Number(n || 0).toLocaleString('en-KE');
     const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+    function addDays(dateStr, days) {
+      const d = new Date(dateStr || new Date().toISOString().slice(0, 10));
+      if (Number.isNaN(d.getTime())) return '-';
+      d.setDate(d.getDate() + Number(days || 30));
+      return d.toISOString().slice(0, 10);
+    }
+
+    function allMembers() {
+      const set = new Set([...Object.keys(data.savings), ...BOTTOM_NINE, ...data.loans.map(l => l.member)]);
+      return Array.from(set);
+    }
+
+    function openProfile(name) {
+      const p = data.profiles[name] || { phone: '', notes: '' };
+      const loans = data.loans.filter(l => l.member.toLowerCase() === name.toLowerCase());
+      const borrowed = loans.reduce((s, l) => s + Number(l.borrowed || 0), 0);
+      const bal = loans.reduce((s, l) => s + Math.max(0, Number(l.borrowed || 0) - Number(l.paid || 0)), 0);
+      document.getElementById('pmName').dataset.member = name;
+      document.getElementById('pmName').textContent = name;
+      document.getElementById('pmPhone').value = p.phone || '';
+      document.getElementById('pmNotes').value = p.notes || '';
+      document.getElementById('pmSummary').textContent =
+        `Status: ${data.savings[name] ? 'Paid (✓)' : 'Not paid (✕)'} • Borrowed: KES ${fmt(borrowed)} • Balance: KES ${fmt(bal)}`;
+      document.getElementById('profileModal').classList.add('open');
+    }
 
     function render() {
       const sq = (document.getElementById('savSearch').value || '').toLowerCase().trim();
@@ -226,7 +229,7 @@
         const paid = Boolean(data.savings[name]);
         return `<tr>
           <td>${i + 1}</td>
-          <td>${esc(name)}</td>
+          <td><button type="button" class="link-name" data-prof="${esc(name)}">${esc(name)}</button></td>
           <td><button type="button" class="toggle ${paid ? 'ok' : 'no'}" data-sav="${esc(name)}">${paid ? '✓' : '✕'}</button></td>
         </tr>`;
       }).join('');
@@ -234,25 +237,66 @@
       const lq = (document.getElementById('loanSearch').value || '').toLowerCase().trim();
       const rows = data.loans.filter(l => !lq || l.member.toLowerCase().includes(lq));
       document.getElementById('loanRows').innerHTML = rows.map(l => {
+        const dur = Number(l.durationDays || 30);
         const bal = Math.max(0, Number(l.borrowed || 0) - Number(l.paid || 0));
         return `<tr>
-          <td>${esc(l.member)}</td>
+          <td><button type="button" class="link-name" data-prof="${esc(l.member)}">${esc(l.member)}</button></td>
           <td>${fmt(l.borrowed)}</td>
           <td>${fmt(l.paid)}</td>
           <td><strong>${fmt(bal)}</strong></td>
-          <td>${esc(l.date || '-')}</td>
+          <td>${esc(l.startDate || '-')}</td>
+          <td>${dur}d</td>
+          <td>${addDays(l.startDate, dur)}</td>
           <td>${bal > 0 ? `<button type="button" class="mini" data-pay="${esc(l.id)}">Pay</button>` : 'Cleared'}</td>
         </tr>`;
       }).join('');
+
+      const members = allMembers();
+      document.getElementById('profRows').innerHTML = members.map((name, i) => {
+        const loans = data.loans.filter(l => l.member.toLowerCase() === name.toLowerCase());
+        const borrowed = loans.reduce((s, l) => s + Number(l.borrowed || 0), 0);
+        const bal = loans.reduce((s, l) => s + Math.max(0, Number(l.borrowed || 0) - Number(l.paid || 0)), 0);
+        return `<tr>
+          <td>${i + 1}</td>
+          <td>${esc(name)}</td>
+          <td>${data.savings[name] ? '✓' : '✕'}</td>
+          <td>${fmt(borrowed)}</td>
+          <td>${fmt(bal)}</td>
+          <td><button type="button" class="mini" data-prof="${esc(name)}">Open</button></td>
+        </tr>`;
+      }).join('');
+
+      document.getElementById('bottomNine').innerHTML = BOTTOM_NINE.map(name =>
+        `<button type="button" class="chip-btn" data-prof="${esc(name)}">${esc(name)}</button>`
+      ).join('');
     }
 
     document.querySelectorAll('.tab').forEach(btn => {
       btn.addEventListener('click', () => {
         const view = btn.dataset.view;
         document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b === btn));
-        document.getElementById('view-savings').classList.toggle('hidden', view !== 'savings');
-        document.getElementById('view-loans').classList.toggle('hidden', view !== 'loans');
+        ['savings', 'loans', 'profiles'].forEach(v =>
+          document.getElementById('view-' + v).classList.toggle('hidden', v !== view)
+        );
       });
+    });
+
+    document.addEventListener('click', e => {
+      const prof = e.target.closest('[data-prof]');
+      if (prof) openProfile(prof.dataset.prof);
+    });
+
+    document.getElementById('closeProfile').addEventListener('click', () => document.getElementById('profileModal').classList.remove('open'));
+    document.getElementById('saveProfile').addEventListener('click', () => {
+      const name = document.getElementById('pmName').dataset.member;
+      if (!name) return;
+      data.profiles[name] = {
+        phone: document.getElementById('pmPhone').value.trim(),
+        notes: document.getElementById('pmNotes').value.trim()
+      };
+      save();
+      document.getElementById('profileModal').classList.remove('open');
+      render();
     });
 
     document.getElementById('savSearch').addEventListener('input', render);
@@ -261,10 +305,8 @@
     document.getElementById('savRows').addEventListener('click', e => {
       const btn = e.target.closest('[data-sav]');
       if (!btn) return;
-      const name = btn.dataset.sav;
-      data.savings[name] = !data.savings[name];
-      save();
-      render();
+      data.savings[btn.dataset.sav] = !data.savings[btn.dataset.sav];
+      save(); render();
     });
 
     document.getElementById('loanRows').addEventListener('click', e => {
@@ -276,9 +318,7 @@
       const amt = Number(prompt(`Balance: ${fmt(bal)}. Payment amount:`, String(bal)) || 0);
       if (amt > 0) {
         loan.paid = Math.min(loan.borrowed, loan.paid + amt);
-        loan.date = new Date().toISOString().slice(0, 10);
-        save();
-        render();
+        save(); render();
       }
     });
 
@@ -286,8 +326,7 @@
       const name = (prompt('Member name:') || '').trim();
       if (!name) return;
       if (!(name in data.savings)) data.savings[name] = false;
-      save();
-      render();
+      save(); render();
     });
 
     document.getElementById('addLoanBtn').addEventListener('click', () => {
@@ -296,10 +335,10 @@
       const borrowed = Number(prompt('Borrowed amount (KES):') || 0);
       if (borrowed <= 0) return;
       const paid = Number(prompt('Paid so far (KES):', '0') || 0);
-      const date = (prompt('Date (YYYY-MM-DD):', new Date().toISOString().slice(0, 10)) || '').trim();
-      data.loans.unshift({ id: 'l_' + Date.now(), member, borrowed, paid, date });
-      save();
-      render();
+      const startDate = (prompt('Start date (YYYY-MM-DD):', new Date().toISOString().slice(0, 10)) || '').trim();
+      const durationDays = Number(prompt('Duration in days:', '30') || 30);
+      data.loans.unshift({ id: 'l_' + Date.now(), member, borrowed, paid, startDate, durationDays });
+      save(); render();
     });
 
     const scanModal = document.getElementById('scanModal');
@@ -319,7 +358,7 @@
       prev.classList.remove('hidden');
       const status = document.getElementById('scanStatus');
       if (!window.Tesseract) {
-        status.textContent = 'OCR failed to load — check internet or paste lines manually.';
+        status.textContent = 'OCR failed to load — check internet or paste lines.';
         return;
       }
       status.textContent = 'Scanning photo...';
@@ -328,21 +367,22 @@
         document.getElementById('scanText').value = res.data.text || '';
         status.textContent = 'Scan finished. Tap Auto-Update Now.';
       } catch (_) {
-        status.textContent = 'Could not read photo — paste lines manually.';
+        status.textContent = 'Could not read photo — paste lines.';
       }
     });
 
     document.getElementById('applyScan').addEventListener('click', () => {
       const lines = (document.getElementById('scanText').value || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
       const today = new Date().toISOString().slice(0, 10);
-      let savUpdated = 0;
-      let loansAdded = 0;
+      let savUpdated = 0, loansAdded = 0;
 
       for (const line of lines) {
         const lower = line.toLowerCase();
-        const numMatch = line.match(/(\d[\d,\s]*)(?:k)?/i);
+        const durMatch = line.match(/(\d+)\s*d\b/i);
+        const durationDays = durMatch ? Number(durMatch[1]) : 30;
+        const numMatch = line.replace(/(\d+)\s*d\b/i, '').match(/(\d[\d,\s]*)(?:k)?/i);
         const amt = numMatch ? Number(numMatch[1].replace(/[,\s]/g, '')) * (/k\b/i.test(line) ? 1000 : 1) : 0;
-        const namePart = line.replace(/[✓✕xX\d,kK\/-]+/g, ' ').replace(/\b(loan|paid|cleared|bal|balance)\b/gi, '').trim();
+        const namePart = line.replace(/(\d+)\s*d\b/i, '').replace(/[✓✕xX\d,kK\/-]+/g, ' ').replace(/\b(loan|borrow|bal|balance|cleared)\b/gi, '').trim();
         if (!namePart) continue;
 
         const match = Object.keys(data.savings).find(n =>
@@ -355,28 +395,27 @@
             member: match || namePart,
             borrowed: amt,
             paid: /cleared/i.test(lower) ? amt : 0,
-            date: today
+            startDate: today,
+            durationDays
           });
           loansAdded++;
         } else {
           const target = match || namePart;
-          data.savings[target] = !(/[✕x]\s*$/i.test(line) || /unpaid|not paid/i.test(lower));
+          // X in savings book = paid (✓), blank = not paid (✕)
+          const hasX = /[xX✓]/.test(line);
+          data.savings[target] = hasX;
           savUpdated++;
         }
       }
 
-      save();
-      render();
+      save(); render();
       document.getElementById('scanStatus').textContent = `Updated ${savUpdated} savings and added ${loansAdded} loan(s).`;
     });
 
     document.getElementById('exportBtn').addEventListener('click', () => {
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'imani-chama.json';
-      a.click();
+      const a = document.createElement('a'); a.href = url; a.download = 'imani-chama.json'; a.click();
       URL.revokeObjectURL(url);
     });
 
@@ -389,9 +428,8 @@
         try {
           const parsed = JSON.parse(String(reader.result));
           if (parsed && parsed.savings && Array.isArray(parsed.loans)) {
-            data = parsed;
-            save();
-            render();
+            data = { profiles: {}, ...parsed };
+            save(); render();
           }
         } catch (_) {}
       };
@@ -411,103 +449,40 @@
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     :root {
-      --bg: #0b1220;
-      --panel: #131c2e;
-      --panel-2: #1b2740;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --ok: #22c55e;
-      --no: #ef4444;
-      --scan: #f59e0b;
-      --line: #2a3958;
+      --bg: #0b1220; --panel: #131c2e; --panel-2: #1b2740; --text: #f1f5f9;
+      --muted: #94a3b8; --ok: #22c55e; --no: #ef4444; --scan: #f59e0b; --line: #2a3958;
     }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding-bottom: 56px;
-    }
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: var(--bg);
-      border-bottom: 1px solid var(--line);
-      padding: 10px 12px;
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-    button, input, textarea {
-      font: inherit;
-      color: var(--text);
-      background: var(--panel-2);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 9px 12px;
-    }
-    button {
-      cursor: pointer;
-      font-weight: 600;
-      touch-action: manipulation;
-    }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); padding-bottom: 120px; }
+    header { position: sticky; top: 0; z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line); padding: 10px 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    button, input, textarea { font: inherit; color: var(--text); background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; }
+    button { cursor: pointer; font-weight: 600; touch-action: manipulation; }
     .btn-scan { background: var(--scan); color: #1a1200; border-color: var(--scan); }
     .tab.active { background: var(--ok); color: #052e16; border-color: var(--ok); }
-    main { max-width: 960px; margin: 12px auto; padding: 0 12px; }
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      overflow: hidden;
-    }
-    .toolbar {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      padding: 10px;
-      border-bottom: 1px solid var(--line);
-    }
+    main { max-width: 1020px; margin: 12px auto; padding: 0 12px; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; padding: 10px; border-bottom: 1px solid var(--line); }
     .toolbar input { flex: 1; min-width: 150px; }
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    th, td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; }
-    th { color: var(--muted); font-size: 0.78rem; }
-    .toggle {
-      width: 44px;
-      height: 36px;
-      padding: 0;
-      font-size: 1.05rem;
-      border-radius: 8px;
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 9px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+    th { color: var(--muted); font-size: 0.76rem; }
+    .link-name { background: none; border: none; color: #7dd3fc; padding: 0; font-weight: 600; text-align: left; }
+    .toggle { width: 42px; height: 34px; padding: 0; font-size: 1rem; border-radius: 8px; }
     .toggle.ok { background: rgba(34, 197, 94, 0.2); color: #86efac; border-color: var(--ok); }
     .toggle.no { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border-color: var(--no); }
-    .mini { padding: 6px 9px; font-size: 0.8rem; }
+    .mini { padding: 6px 9px; font-size: 0.78rem; }
     .hidden { display: none; }
-    .modal {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.82);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 12px;
-      z-index: 40;
-    }
+    .bottom-strip { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; background: #090f1b; border-top: 1px solid var(--line); padding: 8px 10px; }
+    .bottom-title { font-size: 0.72rem; color: var(--muted); margin-bottom: 6px; }
+    .bottom-grid { display: flex; gap: 6px; overflow-x: auto; }
+    .chip-btn { padding: 6px 10px; font-size: 0.78rem; white-space: nowrap; border-radius: 999px; }
+    .modal { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.84); display: none; align-items: center; justify-content: center; padding: 12px; z-index: 40; }
     .modal.open { display: flex; }
-    .sheet {
-      width: 100%;
-      max-width: 540px;
-      max-height: 90vh;
-      overflow-y: auto;
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 14px;
-    }
+    .sheet { width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
     .sheet-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+    .field label { font-size: 0.78rem; color: var(--muted); }
     .preview { width: 100%; max-height: 190px; object-fit: contain; border-radius: 8px; margin: 8px 0; background: #070c16; }
     .status { color: var(--muted); font-size: 0.84rem; margin: 8px 0; }
   </style>
@@ -517,6 +492,7 @@
     <button type="button" class="btn-scan" id="openScan">Scan Photo</button>
     <button type="button" class="tab active" data-view="savings">Savings (✓/✕)</button>
     <button type="button" class="tab" data-view="loans">Loans</button>
+    <button type="button" class="tab" data-view="profiles">Profiles</button>
     <button type="button" id="exportBtn">Export</button>
     <button type="button" id="importBtn">Import</button>
     <input type="file" id="importFile" accept=".json" class="hidden" />
@@ -530,7 +506,7 @@
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>#</th><th>Member</th><th>Paid</th></tr></thead>
+          <thead><tr><th>#</th><th>Member</th><th>Status</th></tr></thead>
           <tbody id="savRows"></tbody>
         </table>
       </div>
@@ -543,12 +519,39 @@
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Member</th><th>Borrowed</th><th>Paid</th><th>Balance</th><th>Date</th><th></th></tr></thead>
+          <thead><tr><th>Member</th><th>Borrowed</th><th>Paid</th><th>Balance</th><th>Start</th><th>Duration</th><th>Due Date</th><th></th></tr></thead>
           <tbody id="loanRows"></tbody>
         </table>
       </div>
     </section>
+
+    <section id="view-profiles" class="card hidden">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Member</th><th>Paid Cycles</th><th>Borrowed</th><th>Balance</th><th>Profile</th></tr></thead>
+          <tbody id="profRows"></tbody>
+        </table>
+      </div>
+    </section>
   </main>
+
+  <div class="bottom-strip">
+    <div class="bottom-title">Quick Profiles (9 Core Members)</div>
+    <div class="bottom-grid" id="bottomNine"></div>
+  </div>
+
+  <div class="modal" id="profileModal">
+    <div class="sheet">
+      <div class="sheet-top">
+        <strong id="pmName">Member Profile</strong>
+        <button type="button" class="mini" id="closeProfile">Close</button>
+      </div>
+      <div class="field"><label>Phone</label><input id="pmPhone" /></div>
+      <div class="field"><label>Notes</label><input id="pmNotes" /></div>
+      <div class="status" id="pmSummary"></div>
+      <button type="button" class="tab active mini" id="saveProfile">Save Profile</button>
+    </div>
+  </div>
 
   <div class="modal" id="scanModal">
     <div class="sheet">
@@ -558,8 +561,8 @@
       </div>
       <input type="file" id="photoInput" accept="image/*" capture="environment" style="width:100%" />
       <img id="photoPreview" class="preview hidden" alt="Preview" />
-      <div class="status" id="scanStatus">Choose or take a photo. OCR reads text when online; review lines before applying.</div>
-      <textarea id="scanText" rows="5" style="width:100%" placeholder="Scanned lines appear here (or paste lines to test)..."></textarea>
+      <div class="status" id="scanStatus">X in savings = Paid (✓), blank = Not paid (✕). Loans add with start date, duration, and due date.</div>
+      <textarea id="scanText" rows="6" style="width:100%" placeholder="Example:&#10;Isaac Mbuthia X&#10;Machiri&#10;Ndichu loan 100000 30d"></textarea>
       <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
         <button type="button" class="btn-scan" id="applyScan">Auto-Update Now</button>
         <button type="button" class="mini" id="clearScan">Clear</button>
@@ -568,60 +571,98 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'imani_chama_fresh_v1';
+    const STORAGE_KEY = 'imani_chama_v5_final';
 
-    const SEED_MEMBERS = [
-      'USA', 'Mwangi Ndung\'u', 'Sammy Mali', 'Gacheri', 'Isaac Mbuthia', 'Machiri',
-      'Shobel', 'Kabola', 'Waigayo', 'John Chege', 'Mama Ndurgu', 'Murgai',
-      'James Mburu', 'Kiiru', 'Masikonde', 'Mwangi Tumuti', 'Joseph Kinyanjui',
-      'Peter Mauche', 'Mrs Nderitu', 'Bob', 'Mrs Wahome', 'Wachira Tumuti',
-      'Chairman Mwangi', 'Kanake', 'Muthua', 'Wanjau', 'Maahu', 'Maina Kahiro',
-      'Charles Fundi', 'Simon Githeka', 'Mama Kangethe', 'Kuria', 'Kanja',
-      'Paty Ndeguda', 'Muchai', 'Ndichu', 'Pst Mbugua', 'KAB', 'David Njeru'
+    // X = paid (true), blank = not paid (false) based on grid photos
+    const SEED_SAVINGS = [
+      ['USA', true], ['Mwangi Ndung\'u', true], ['Sammy Mali', true], ['Gacheri', true],
+      ['Isaac Mbuthia', true], ['Machiri', true], ['Shobel', true], ['Kabola', true],
+      ['Waigayo', true], ['John Chege', true], ['Mama Ndurgu', true], ['Murgai', true],
+      ['James Mburu', true], ['Kiiru', true], ['Masikonde', true], ['Mwangi Tumuti', true],
+      ['Joseph Kinyanjui', true], ['Peter Mauche', true], ['Mrs Nderitu', true], ['Bob', true],
+      ['Mrs Wahome', true], ['Wachira Tumuti', true], ['Chairman Mwangi', true], ['Kanake', true],
+      ['Muthua', true], ['Wanjau', true], ['Maahu', true], ['Maina Kahiro', true],
+      ['Charles Fundi', true], ['Simon Githeka', true], ['Mama Kangethe', true], ['Kuria', true],
+      ['Kanja', true], ['Paty Ndeguda', true], ['Muchai', true], ['Ndichu', true],
+      ['Pst Mbugua', true], ['KAB', true], ['David Njeru', true]
+    ];
+
+    const BOTTOM_NINE = [
+      'Lucy Wangare', 'Chairman Mwangi', 'Sammy Mali', 'Mama Kangethe', 'James Mburu',
+      'Masikonde', 'Pst Mbugua', 'Ndichu', 'Kuria'
     ];
 
     const SEED_LOANS = [
-      { id: 'l1', member: 'Kuria', borrowed: 80000, paid: 0, date: '2026-10-25' },
-      { id: 'l2', member: 'Ndichu', borrowed: 100000, paid: 0, date: '2026-10-27' },
-      { id: 'l3', member: 'Maahu', borrowed: 30000, paid: 0, date: '2026-10-16' },
-      { id: 'l4', member: 'Mama Kangothe', borrowed: 100000, paid: 0, date: '2026-11-02' },
-      { id: 'l5', member: 'Murgai', borrowed: 100000, paid: 0, date: '2026-11-04' },
-      { id: 'l6', member: 'Mwangi Joseph', borrowed: 70000, paid: 0, date: '2026-11-18' },
-      { id: 'l7', member: 'Mama Ndurgu', borrowed: 100000, paid: 0, date: '2026-11-18' },
-      { id: 'l8', member: 'Wanjau', borrowed: 100000, paid: 0, date: '2026-11-27' },
-      { id: 'l9', member: 'Muthua', borrowed: 100000, paid: 0, date: '2026-12-02' },
-      { id: 'l10', member: 'Pst Mbugua', borrowed: 100000, paid: 0, date: '2026-12-02' },
-      { id: 'l11', member: 'Kiiru', borrowed: 100000, paid: 0, date: '2026-12-02' },
-      { id: 'l12', member: 'Gacheri', borrowed: 100000, paid: 0, date: '2026-12-10' },
-      { id: 'l13', member: 'Simon', borrowed: 100000, paid: 0, date: '2026-12-10' },
-      { id: 'l14', member: 'Kinyanjui', borrowed: 100000, paid: 0, date: '2026-12-10' },
-      { id: 'l15', member: 'Wachira Tumuti', borrowed: 50000, paid: 0, date: '2026-12-09' },
-      { id: 'l16', member: 'Kuria', borrowed: 80000, paid: 0, date: '2026-12-22' },
-      { id: 'l17', member: 'Sammy Mali', borrowed: 100000, paid: 100000, date: '2026-05-19' },
-      { id: 'l18', member: 'Waigayo', borrowed: 60000, paid: 60000, date: '2026-06-02' },
-      { id: 'l19', member: 'Lucy Wangare', borrowed: 100000, paid: 67000, date: '2026-08-26' },
-      { id: 'l20', member: 'Machiri', borrowed: 100000, paid: 25000, date: '2026-09-04' },
-      { id: 'l21', member: 'John Chege', borrowed: 100000, paid: 25000, date: '2026-09-04' },
-      { id: 'l22', member: 'Kim KAB', borrowed: 100000, paid: 50000, date: '2026-09-09' },
-      { id: 'l23', member: 'Muchai', borrowed: 100000, paid: 50000, date: '2026-09-17' },
-      { id: 'l24', member: 'James Mburu', borrowed: 100000, paid: 32600, date: '2026-09-22' },
-      { id: 'l25', member: 'Masikonde', borrowed: 100000, paid: 35000, date: '2026-09-22' },
-      { id: 'l26', member: 'Chairman Mwangi', borrowed: 100000, paid: 25000, date: '2026-09-22' }
+      { id: 'l1', member: 'Kuria', borrowed: 80000, paid: 0, startDate: '2026-10-25', durationDays: 30 },
+      { id: 'l2', member: 'Ndichu', borrowed: 100000, paid: 0, startDate: '2026-10-27', durationDays: 30 },
+      { id: 'l3', member: 'Maahu', borrowed: 30000, paid: 0, startDate: '2026-10-16', durationDays: 30 },
+      { id: 'l4', member: 'Mama Kangothe', borrowed: 100000, paid: 0, startDate: '2026-11-02', durationDays: 30 },
+      { id: 'l5', member: 'Murgai', borrowed: 100000, paid: 0, startDate: '2026-11-04', durationDays: 30 },
+      { id: 'l6', member: 'Mwangi Joseph', borrowed: 70000, paid: 0, startDate: '2026-11-18', durationDays: 30 },
+      { id: 'l7', member: 'Mama Ndurgu', borrowed: 100000, paid: 0, startDate: '2026-11-18', durationDays: 30 },
+      { id: 'l8', member: 'Wanjau', borrowed: 100000, paid: 0, startDate: '2026-11-27', durationDays: 30 },
+      { id: 'l9', member: 'Muthua', borrowed: 100000, paid: 0, startDate: '2026-12-02', durationDays: 30 },
+      { id: 'l10', member: 'Pst Mbugua', borrowed: 100000, paid: 0, startDate: '2026-12-02', durationDays: 30 },
+      { id: 'l11', member: 'Kiiru', borrowed: 100000, paid: 0, startDate: '2026-12-02', durationDays: 30 },
+      { id: 'l12', member: 'Gacheri', borrowed: 100000, paid: 0, startDate: '2026-12-10', durationDays: 30 },
+      { id: 'l13', member: 'Simon', borrowed: 100000, paid: 0, startDate: '2026-12-10', durationDays: 30 },
+      { id: 'l14', member: 'Kinyanjui', borrowed: 100000, paid: 0, startDate: '2026-12-10', durationDays: 30 },
+      { id: 'l15', member: 'Wachira Tumuti', borrowed: 50000, paid: 0, startDate: '2026-12-09', durationDays: 30 },
+      { id: 'l16', member: 'Kuria', borrowed: 80000, paid: 0, startDate: '2026-12-22', durationDays: 30 },
+      { id: 'l17', member: 'Sammy Mali', borrowed: 100000, paid: 100000, startDate: '2026-05-19', durationDays: 30 },
+      { id: 'l18', member: 'Waigayo', borrowed: 60000, paid: 60000, startDate: '2026-06-02', durationDays: 30 },
+      { id: 'l19', member: 'Lucy Wangare', borrowed: 100000, paid: 67000, startDate: '2026-08-26', durationDays: 30 },
+      { id: 'l20', member: 'Machiri', borrowed: 100000, paid: 25000, startDate: '2026-09-04', durationDays: 30 },
+      { id: 'l21', member: 'John Chege', borrowed: 100000, paid: 25000, startDate: '2026-09-04', durationDays: 30 },
+      { id: 'l22', member: 'Kim KAB', borrowed: 100000, paid: 50000, startDate: '2026-09-09', durationDays: 30 },
+      { id: 'l23', member: 'Muchai', borrowed: 100000, paid: 50000, startDate: '2026-09-17', durationDays: 30 },
+      { id: 'l24', member: 'James Mburu', borrowed: 100000, paid: 32600, startDate: '2026-09-22', durationDays: 30 },
+      { id: 'l25', member: 'Masikonde', borrowed: 100000, paid: 35000, startDate: '2026-09-22', durationDays: 30 },
+      { id: 'l26', member: 'Chairman Mwangi', borrowed: 100000, paid: 25000, startDate: '2026-09-22', durationDays: 30 }
     ];
 
     let data = {
-      savings: Object.fromEntries(SEED_MEMBERS.map(n => [n, false])),
+      savings: Object.fromEntries(SEED_SAVINGS),
+      profiles: {},
       loans: SEED_LOANS.map(x => ({ ...x }))
     };
 
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-      if (saved && saved.savings && Array.isArray(saved.loans)) data = saved;
+      if (saved && saved.savings && Array.isArray(saved.loans)) {
+        data = { profiles: {}, ...saved };
+      }
     } catch (_) {}
 
     const save = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (_) {} };
     const fmt = n => Number(n || 0).toLocaleString('en-KE');
     const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+    function addDays(dateStr, days) {
+      const d = new Date(dateStr || new Date().toISOString().slice(0, 10));
+      if (Number.isNaN(d.getTime())) return '-';
+      d.setDate(d.getDate() + Number(days || 30));
+      return d.toISOString().slice(0, 10);
+    }
+
+    function allMembers() {
+      const set = new Set([...Object.keys(data.savings), ...BOTTOM_NINE, ...data.loans.map(l => l.member)]);
+      return Array.from(set);
+    }
+
+    function openProfile(name) {
+      const p = data.profiles[name] || { phone: '', notes: '' };
+      const loans = data.loans.filter(l => l.member.toLowerCase() === name.toLowerCase());
+      const borrowed = loans.reduce((s, l) => s + Number(l.borrowed || 0), 0);
+      const bal = loans.reduce((s, l) => s + Math.max(0, Number(l.borrowed || 0) - Number(l.paid || 0)), 0);
+      document.getElementById('pmName').dataset.member = name;
+      document.getElementById('pmName').textContent = name;
+      document.getElementById('pmPhone').value = p.phone || '';
+      document.getElementById('pmNotes').value = p.notes || '';
+      document.getElementById('pmSummary').textContent =
+        `Status: ${data.savings[name] ? 'Paid (✓)' : 'Not paid (✕)'} • Borrowed: KES ${fmt(borrowed)} • Balance: KES ${fmt(bal)}`;
+      document.getElementById('profileModal').classList.add('open');
+    }
 
     function render() {
       const sq = (document.getElementById('savSearch').value || '').toLowerCase().trim();
@@ -630,7 +671,7 @@
         const paid = Boolean(data.savings[name]);
         return `<tr>
           <td>${i + 1}</td>
-          <td>${esc(name)}</td>
+          <td><button type="button" class="link-name" data-prof="${esc(name)}">${esc(name)}</button></td>
           <td><button type="button" class="toggle ${paid ? 'ok' : 'no'}" data-sav="${esc(name)}">${paid ? '✓' : '✕'}</button></td>
         </tr>`;
       }).join('');
@@ -638,25 +679,66 @@
       const lq = (document.getElementById('loanSearch').value || '').toLowerCase().trim();
       const rows = data.loans.filter(l => !lq || l.member.toLowerCase().includes(lq));
       document.getElementById('loanRows').innerHTML = rows.map(l => {
+        const dur = Number(l.durationDays || 30);
         const bal = Math.max(0, Number(l.borrowed || 0) - Number(l.paid || 0));
         return `<tr>
-          <td>${esc(l.member)}</td>
+          <td><button type="button" class="link-name" data-prof="${esc(l.member)}">${esc(l.member)}</button></td>
           <td>${fmt(l.borrowed)}</td>
           <td>${fmt(l.paid)}</td>
           <td><strong>${fmt(bal)}</strong></td>
-          <td>${esc(l.date || '-')}</td>
+          <td>${esc(l.startDate || '-')}</td>
+          <td>${dur}d</td>
+          <td>${addDays(l.startDate, dur)}</td>
           <td>${bal > 0 ? `<button type="button" class="mini" data-pay="${esc(l.id)}">Pay</button>` : 'Cleared'}</td>
         </tr>`;
       }).join('');
+
+      const members = allMembers();
+      document.getElementById('profRows').innerHTML = members.map((name, i) => {
+        const loans = data.loans.filter(l => l.member.toLowerCase() === name.toLowerCase());
+        const borrowed = loans.reduce((s, l) => s + Number(l.borrowed || 0), 0);
+        const bal = loans.reduce((s, l) => s + Math.max(0, Number(l.borrowed || 0) - Number(l.paid || 0)), 0);
+        return `<tr>
+          <td>${i + 1}</td>
+          <td>${esc(name)}</td>
+          <td>${data.savings[name] ? '✓' : '✕'}</td>
+          <td>${fmt(borrowed)}</td>
+          <td>${fmt(bal)}</td>
+          <td><button type="button" class="mini" data-prof="${esc(name)}">Open</button></td>
+        </tr>`;
+      }).join('');
+
+      document.getElementById('bottomNine').innerHTML = BOTTOM_NINE.map(name =>
+        `<button type="button" class="chip-btn" data-prof="${esc(name)}">${esc(name)}</button>`
+      ).join('');
     }
 
     document.querySelectorAll('.tab').forEach(btn => {
       btn.addEventListener('click', () => {
         const view = btn.dataset.view;
         document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b === btn));
-        document.getElementById('view-savings').classList.toggle('hidden', view !== 'savings');
-        document.getElementById('view-loans').classList.toggle('hidden', view !== 'loans');
+        ['savings', 'loans', 'profiles'].forEach(v =>
+          document.getElementById('view-' + v).classList.toggle('hidden', v !== view)
+        );
       });
+    });
+
+    document.addEventListener('click', e => {
+      const prof = e.target.closest('[data-prof]');
+      if (prof) openProfile(prof.dataset.prof);
+    });
+
+    document.getElementById('closeProfile').addEventListener('click', () => document.getElementById('profileModal').classList.remove('open'));
+    document.getElementById('saveProfile').addEventListener('click', () => {
+      const name = document.getElementById('pmName').dataset.member;
+      if (!name) return;
+      data.profiles[name] = {
+        phone: document.getElementById('pmPhone').value.trim(),
+        notes: document.getElementById('pmNotes').value.trim()
+      };
+      save();
+      document.getElementById('profileModal').classList.remove('open');
+      render();
     });
 
     document.getElementById('savSearch').addEventListener('input', render);
@@ -665,10 +747,8 @@
     document.getElementById('savRows').addEventListener('click', e => {
       const btn = e.target.closest('[data-sav]');
       if (!btn) return;
-      const name = btn.dataset.sav;
-      data.savings[name] = !data.savings[name];
-      save();
-      render();
+      data.savings[btn.dataset.sav] = !data.savings[btn.dataset.sav];
+      save(); render();
     });
 
     document.getElementById('loanRows').addEventListener('click', e => {
@@ -680,9 +760,7 @@
       const amt = Number(prompt(`Balance: ${fmt(bal)}. Payment amount:`, String(bal)) || 0);
       if (amt > 0) {
         loan.paid = Math.min(loan.borrowed, loan.paid + amt);
-        loan.date = new Date().toISOString().slice(0, 10);
-        save();
-        render();
+        save(); render();
       }
     });
 
@@ -690,8 +768,7 @@
       const name = (prompt('Member name:') || '').trim();
       if (!name) return;
       if (!(name in data.savings)) data.savings[name] = false;
-      save();
-      render();
+      save(); render();
     });
 
     document.getElementById('addLoanBtn').addEventListener('click', () => {
@@ -700,10 +777,10 @@
       const borrowed = Number(prompt('Borrowed amount (KES):') || 0);
       if (borrowed <= 0) return;
       const paid = Number(prompt('Paid so far (KES):', '0') || 0);
-      const date = (prompt('Date (YYYY-MM-DD):', new Date().toISOString().slice(0, 10)) || '').trim();
-      data.loans.unshift({ id: 'l_' + Date.now(), member, borrowed, paid, date });
-      save();
-      render();
+      const startDate = (prompt('Start date (YYYY-MM-DD):', new Date().toISOString().slice(0, 10)) || '').trim();
+      const durationDays = Number(prompt('Duration in days:', '30') || 30);
+      data.loans.unshift({ id: 'l_' + Date.now(), member, borrowed, paid, startDate, durationDays });
+      save(); render();
     });
 
     const scanModal = document.getElementById('scanModal');
@@ -723,7 +800,7 @@
       prev.classList.remove('hidden');
       const status = document.getElementById('scanStatus');
       if (!window.Tesseract) {
-        status.textContent = 'OCR failed to load — check internet or paste lines manually.';
+        status.textContent = 'OCR failed to load — check internet or paste lines.';
         return;
       }
       status.textContent = 'Scanning photo...';
@@ -732,21 +809,22 @@
         document.getElementById('scanText').value = res.data.text || '';
         status.textContent = 'Scan finished. Tap Auto-Update Now.';
       } catch (_) {
-        status.textContent = 'Could not read photo — paste lines manually.';
+        status.textContent = 'Could not read photo — paste lines.';
       }
     });
 
     document.getElementById('applyScan').addEventListener('click', () => {
       const lines = (document.getElementById('scanText').value || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
       const today = new Date().toISOString().slice(0, 10);
-      let savUpdated = 0;
-      let loansAdded = 0;
+      let savUpdated = 0, loansAdded = 0;
 
       for (const line of lines) {
         const lower = line.toLowerCase();
-        const numMatch = line.match(/(\d[\d,\s]*)(?:k)?/i);
+        const durMatch = line.match(/(\d+)\s*d\b/i);
+        const durationDays = durMatch ? Number(durMatch[1]) : 30;
+        const numMatch = line.replace(/(\d+)\s*d\b/i, '').match(/(\d[\d,\s]*)(?:k)?/i);
         const amt = numMatch ? Number(numMatch[1].replace(/[,\s]/g, '')) * (/k\b/i.test(line) ? 1000 : 1) : 0;
-        const namePart = line.replace(/[✓✕xX\d,kK\/-]+/g, ' ').replace(/\b(loan|paid|cleared|bal|balance)\b/gi, '').trim();
+        const namePart = line.replace(/(\d+)\s*d\b/i, '').replace(/[✓✕xX\d,kK\/-]+/g, ' ').replace(/\b(loan|borrow|bal|balance|cleared)\b/gi, '').trim();
         if (!namePart) continue;
 
         const match = Object.keys(data.savings).find(n =>
@@ -759,28 +837,27 @@
             member: match || namePart,
             borrowed: amt,
             paid: /cleared/i.test(lower) ? amt : 0,
-            date: today
+            startDate: today,
+            durationDays
           });
           loansAdded++;
         } else {
           const target = match || namePart;
-          data.savings[target] = !(/[✕x]\s*$/i.test(line) || /unpaid|not paid/i.test(lower));
+          // X in savings book = paid (✓), blank = not paid (✕)
+          const hasX = /[xX✓]/.test(line);
+          data.savings[target] = hasX;
           savUpdated++;
         }
       }
 
-      save();
-      render();
+      save(); render();
       document.getElementById('scanStatus').textContent = `Updated ${savUpdated} savings and added ${loansAdded} loan(s).`;
     });
 
     document.getElementById('exportBtn').addEventListener('click', () => {
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'imani-chama.json';
-      a.click();
+      const a = document.createElement('a'); a.href = url; a.download = 'imani-chama.json'; a.click();
       URL.revokeObjectURL(url);
     });
 
@@ -793,9 +870,8 @@
         try {
           const parsed = JSON.parse(String(reader.result));
           if (parsed && parsed.savings && Array.isArray(parsed.loans)) {
-            data = parsed;
-            save();
-            render();
+            data = { profiles: {}, ...parsed };
+            save(); render();
           }
         } catch (_) {}
       };
