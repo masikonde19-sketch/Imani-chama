@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Imani Chama</title>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
@@ -10,16 +10,44 @@
       --bg: #0b1220; --panel: #131c2e; --panel-2: #1b2740; --text: #f1f5f9;
       --muted: #94a3b8; --ok: #22c55e; --no: #ef4444; --scan: #f59e0b; --line: #2a3958;
     }
+    :root[data-theme="light"] {
+      --bg: #f6f7f4; --panel: #ffffff; --panel-2: #eef2ee; --text: #1d2420;
+      --muted: #5a655e; --ok: #1f7a4d; --no: #dc2626; --scan: #d97706; --line: #d4dcd4;
+    }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); padding-bottom: 112px; }
-    header { position: sticky; top: 0; z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line); padding: 10px 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    button, input, textarea { font: inherit; color: var(--text); background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: 112px;
+    }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: var(--bg); border-bottom: 1px solid var(--line);
+      padding: 10px 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+    }
+    button, input, textarea, select {
+      font: inherit; color: var(--text); background: var(--panel-2);
+      border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px;
+    }
     button { cursor: pointer; font-weight: 600; touch-action: manipulation; }
+    button.on, .tab.active { background: var(--ok); color: #052e16; border-color: var(--ok); }
     .btn-scan { background: var(--scan); color: #1a1200; border-color: var(--scan); }
-    .tab.active { background: var(--ok); color: #052e16; border-color: var(--ok); }
     main { max-width: 1080px; margin: 12px auto; padding: 0 12px; }
-    .note-bar { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; margin-bottom: 10px; font-size: 0.82rem; color: var(--muted); }
-    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+    .note-bar {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+      padding: 8px 12px; margin-bottom: 10px; font-size: 0.82rem; color: var(--muted);
+    }
+    .card {
+      background: var(--panel); border: 1px solid var(--line);
+      border-radius: 12px; overflow: hidden; margin-bottom: 12px;
+    }
+    .card-pad { padding: 14px; }
+    .card-pad h2 { margin: 0 0 10px; font-size: 1rem; }
+    .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .field label { font-size: 0.78rem; color: var(--muted); }
     .toolbar { display: flex; gap: 8px; flex-wrap: wrap; padding: 10px; border-bottom: 1px solid var(--line); }
     .toolbar input { flex: 1; min-width: 150px; }
     .table-wrap { overflow-x: auto; }
@@ -27,40 +55,73 @@
     th, td { padding: 9px 8px; border-bottom: 1px solid var(--line); text-align: left; }
     th { color: var(--muted); font-size: 0.76rem; }
     .link-name { background: none; border: none; color: #7dd3fc; padding: 0; font-weight: 600; text-align: left; }
+    :root[data-theme="light"] .link-name { color: #0f5c8a; }
     .status-pill { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
     .status-pill.paid { background: rgba(34, 197, 94, 0.2); color: #86efac; border: 1px solid var(--ok); }
     .status-pill.unpaid { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid var(--no); }
     .mini { padding: 6px 9px; font-size: 0.78rem; }
+    .full { width: 100%; margin-top: 6px; }
+    .row-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    .row-btns button { flex: 1; min-width: 90px; }
     .hidden { display: none; }
-    .bottom-strip { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; background: #090f1b; border-top: 1px solid var(--line); padding: 8px 10px; }
+    .bottom-strip {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 25;
+      background: #090f1b; border-top: 1px solid var(--line); padding: 8px 10px;
+    }
+    :root[data-theme="light"] .bottom-strip { background: #e8ede8; }
     .bottom-title { font-size: 0.72rem; color: var(--muted); margin-bottom: 6px; }
     .bottom-grid { display: flex; gap: 6px; overflow-x: auto; }
     .chip-btn { padding: 6px 10px; font-size: 0.78rem; white-space: nowrap; border-radius: 999px; }
-    .modal { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.84); display: none; align-items: center; justify-content: center; padding: 12px; z-index: 40; }
+    .modal {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.84);
+      display: none; align-items: center; justify-content: center; padding: 12px; z-index: 40;
+    }
     .modal.open { display: flex; }
-    .sheet { width: 100%; max-width: 580px; max-height: 90vh; overflow-y: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+    .sheet {
+      width: 100%; max-width: 580px; max-height: 90vh; overflow-y: auto;
+      background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px;
+    }
     .sheet-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
-    .field label { font-size: 0.78rem; color: var(--muted); }
-    .profile-box { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin: 10px 0; font-size: 0.86rem; line-height: 1.5; }
+    .profile-box {
+      background: var(--panel-2); border: 1px solid var(--line);
+      border-radius: 10px; padding: 10px; margin: 10px 0; font-size: 0.86rem; line-height: 1.5;
+    }
     .preview { width: 100%; max-height: 190px; object-fit: contain; border-radius: 8px; margin: 8px 0; background: #070c16; }
     .status { color: var(--muted); font-size: 0.84rem; margin: 8px 0; }
+    #lock {
+      position: fixed; inset: 0; background: var(--bg);
+      display: none; align-items: center; justify-content: center; z-index: 99; padding: 20px;
+    }
+    #lock.open { display: flex; }
+    #lock > div { max-width: 320px; width: 100%; text-align: center; }
+    #lock input { text-align: center; font-size: 22px; letter-spacing: 6px; width: 100%; margin: 12px 0; }
   </style>
 </head>
 <body>
+  <div id="lock">
+    <div>
+      <h2 id="lockTitle" style="margin:0 0 6px">Imani Chama</h2>
+      <div class="status">Enter password to unlock</div>
+      <input id="pinInput" type="password" inputmode="numeric" maxlength="12" autocomplete="off" />
+      <button type="button" class="tab active full" id="unlockBtn">Open</button>
+      <div class="status" id="pinErr"></div>
+    </div>
+  </div>
+
   <header>
     <button type="button" class="btn-scan" id="openScan">Scan Photo</button>
     <button type="button" class="tab active" data-view="loans">Loans</button>
     <button type="button" class="tab" data-view="savings">Savings</button>
     <button type="button" class="tab" data-view="profiles">Profiles</button>
+    <button type="button" class="tab" data-view="settings">Settings</button>
     <button type="button" id="exportBtn">Export</button>
     <button type="button" id="importBtn">Import</button>
     <input type="file" id="importFile" accept=".json" class="hidden" />
   </header>
 
   <main>
-    <div class="note-bar">
-      Book profit notes: 98,000 (page 0026) · 145,000 as at July · 121,000 profit as at Sept. Crossed-out/side-note rows are kept unpaid until confirmed.
+    <div class="note-bar" id="topMeta">
+      Book profit notes: 98,000 (page 0026) · 145,000 as at July · 121,000 profit as at Sept.
     </div>
 
     <section id="view-loans" class="card">
@@ -98,6 +159,50 @@
           <thead><tr><th>#</th><th>Member</th><th>Phone</th><th>Savings</th><th>Borrowed</th><th>Balance</th><th>Action</th></tr></thead>
           <tbody id="profRows"></tbody>
         </table>
+      </div>
+    </section>
+
+    <section id="view-settings" class="hidden">
+      <div class="card card-pad">
+        <h2>Group Details</h2>
+        <div class="field"><label>Chama name</label><input id="cfgName" /></div>
+        <div class="field"><label>Account / Paybill details</label><input id="cfgAcct" placeholder="e.g. Equity Bank · Account 1230181043447" /></div>
+        <div class="field"><label>Usual monthly savings (KES)</label><input id="cfgDefaultSav" type="number" min="0" /></div>
+        <div class="status">Changes save automatically on this phone.</div>
+      </div>
+
+      <div class="card card-pad">
+        <h2>Screen &amp; Display</h2>
+        <div class="row-btns" style="margin-bottom:10px">
+          <button type="button" data-theme-choice="dark" id="thDark">Dark</button>
+          <button type="button" data-theme-choice="light" id="thLight">Light</button>
+          <button type="button" data-theme-choice="auto" id="thAuto">Auto</button>
+        </div>
+        <div class="field">
+          <label>Brightness (<span id="brVal">100</span>%)</label>
+          <input id="cfgBrightness" type="range" min="50" max="100" value="100" />
+        </div>
+        <div class="status">Tip: in Chrome, tap the three dots menu, then Add to Home screen.</div>
+      </div>
+
+      <div class="card card-pad">
+        <h2>Password &amp; Lock</h2>
+        <div class="field"><label>Current password</label><input id="pinOld" type="password" inputmode="numeric" /></div>
+        <div class="field"><label>New password (min 4 characters)</label><input id="pinNew" type="password" inputmode="numeric" /></div>
+        <div class="row-btns">
+          <button type="button" class="tab active" id="savePinBtn">Change password</button>
+          <button type="button" id="lockNowBtn">Lock now</button>
+        </div>
+        <div class="status" id="pinMsg"></div>
+      </div>
+
+      <div class="card card-pad">
+        <h2>Backup &amp; Restore</h2>
+        <div class="row-btns">
+          <button type="button" id="settingsExportBtn">Download backup (.json)</button>
+          <button type="button" id="settingsImportBtn">Choose backup file</button>
+        </div>
+        <div class="status" id="backupMsg">Local storage active. Export regularly before clearing browser data.</div>
       </div>
     </section>
   </main>
@@ -139,7 +244,8 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'imani_chama_v9_checked';
+    const STORAGE_KEY = 'imani_chama_v10_settings';
+    const UI_KEY = 'imani_chama_ui_v1';
 
     const SEED_SAVINGS = [
       ['Isaac Mbuthia', true], ['Machiri', true], ['Shobel', true], ['Kabola', true],
@@ -209,21 +315,46 @@
     ];
 
     let data = {
+      name: 'Imani Chama',
+      acct: 'Equity Bank · Account 1230181043447 · Imani Self Help Group',
+      defaultSavings: 0,
+      pinHash: '',
       savings: Object.fromEntries(SEED_SAVINGS),
       profiles: { Shobel: { phone: '', notes: 'B/F 2000 on ledger' } },
       loans: SEED_LOANS.map(x => ({ ...x }))
     };
 
+    let ui = { theme: 'dark', brightness: 100 };
+
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
       if (saved && saved.savings && Array.isArray(saved.loans)) {
-        data = { profiles: {}, ...saved };
+        data = { ...data, profiles: {}, ...saved };
       }
+      const savedUi = JSON.parse(localStorage.getItem(UI_KEY) || 'null');
+      if (savedUi) ui = { ...ui, ...savedUi };
     } catch (_) {}
 
     const save = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (_) {} };
+    const saveUi = () => { try { localStorage.setItem(UI_KEY, JSON.stringify(ui)); } catch (_) {} };
     const fmt = n => Number(n || 0).toLocaleString('en-KE');
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+    function applyUi() {
+      const root = document.documentElement;
+      if (ui.theme === 'auto') root.removeAttribute('data-theme');
+      else root.setAttribute('data-theme', ui.theme);
+      const main = document.querySelector('main');
+      if (main) main.style.filter = ui.brightness < 100 ? `brightness(${ui.brightness}%)` : '';
+      ['dark', 'light', 'auto'].forEach(t => {
+        const el = document.querySelector(`[data-theme-choice="${t}"]`);
+        if (el) el.classList.toggle('on', ui.theme === t);
+      });
+      const br = document.getElementById('cfgBrightness');
+      const brVal = document.getElementById('brVal');
+      if (br) br.value = String(ui.brightness);
+      if (brVal) brVal.textContent = String(ui.brightness);
+    }
 
     function addDays(dateStr, days) {
       const d = new Date(dateStr || new Date().toISOString().slice(0, 10));
@@ -266,7 +397,20 @@
       document.getElementById('profileModal').classList.add('open');
     }
 
+    function syncSettingsInputs() {
+      document.title = data.name || 'Imani Chama';
+      document.getElementById('lockTitle').textContent = data.name || 'Imani Chama';
+      document.getElementById('topMeta').textContent =
+        `${data.name || 'Imani Chama'}${data.acct ? ' · ' + data.acct : ''} · Profit notes: 98,000 (0026), 145,000 (July), 121,000 (Sept).`;
+      document.getElementById('cfgName').value = data.name || 'Imani Chama';
+      document.getElementById('cfgAcct').value = data.acct || '';
+      document.getElementById('cfgDefaultSav').value = data.defaultSavings || '';
+    }
+
     function render() {
+      syncSettingsInputs();
+      applyUi();
+
       const lq = (document.getElementById('loanSearch').value || '').toLowerCase().trim();
       const rows = data.loans.filter(l => !lq || l.member.toLowerCase().includes(lq) || (l.note || '').toLowerCase().includes(lq));
       document.getElementById('loanRows').innerHTML = rows.map(l => {
@@ -322,11 +466,11 @@
       ).join('');
     }
 
-    document.querySelectorAll('.tab').forEach(btn => {
+    document.querySelectorAll('.tab[data-view]').forEach(btn => {
       btn.addEventListener('click', () => {
         const view = btn.dataset.view;
-        document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b === btn));
-        ['loans', 'savings', 'profiles'].forEach(v =>
+        document.querySelectorAll('.tab[data-view]').forEach(b => b.classList.toggle('active', b === btn));
+        ['loans', 'savings', 'profiles', 'settings'].forEach(v =>
           document.getElementById('view-' + v).classList.toggle('hidden', v !== view)
         );
       });
@@ -335,7 +479,66 @@
     document.addEventListener('click', e => {
       const prof = e.target.closest('[data-prof]');
       if (prof) openProfile(prof.dataset.prof);
+      const th = e.target.closest('[data-theme-choice]');
+      if (th) { ui.theme = th.dataset.themeChoice; saveUi(); applyUi(); }
     });
+
+    document.getElementById('cfgBrightness').addEventListener('input', e => {
+      ui.brightness = Number(e.target.value || 100);
+      saveUi(); applyUi();
+    });
+
+    ['cfgName', 'cfgAcct', 'cfgDefaultSav'].forEach(id => {
+      document.getElementById(id).addEventListener('change', () => {
+        data.name = document.getElementById('cfgName').value.trim() || 'Imani Chama';
+        data.acct = document.getElementById('cfgAcct').value.trim();
+        data.defaultSavings = Number(document.getElementById('cfgDefaultSav').value || 0);
+        save(); syncSettingsInputs();
+      });
+    });
+
+    document.getElementById('savePinBtn').addEventListener('click', () => {
+      const oldVal = document.getElementById('pinOld').value;
+      const newVal = document.getElementById('pinNew').value;
+      const msg = document.getElementById('pinMsg');
+      if (data.pinHash && btoa(oldVal) !== data.pinHash) {
+        msg.textContent = 'Current password is wrong.';
+        return;
+      }
+      if (newVal.length < 4) {
+        msg.textContent = 'New password must be at least 4 characters.';
+        return;
+      }
+      data.pinHash = btoa(newVal);
+      save();
+      document.getElementById('pinOld').value = '';
+      document.getElementById('pinNew').value = '';
+      msg.textContent = 'Password saved.';
+    });
+
+    document.getElementById('lockNowBtn').addEventListener('click', () => {
+      if (!data.pinHash) {
+        document.getElementById('pinMsg').textContent = 'Set a new password first before locking.';
+        return;
+      }
+      try { sessionStorage.removeItem('imani_unlocked'); } catch (_) {}
+      document.getElementById('lock').classList.add('open');
+    });
+
+    function tryUnlock() {
+      const inp = document.getElementById('pinInput');
+      if (!data.pinHash || btoa(inp.value) === data.pinHash) {
+        document.getElementById('lock').classList.remove('open');
+        document.getElementById('pinErr').textContent = '';
+        inp.value = '';
+        try { sessionStorage.setItem('imani_unlocked', '1'); } catch (_) {}
+      } else {
+        document.getElementById('pinErr').textContent = 'Wrong password.';
+        inp.value = '';
+      }
+    }
+    document.getElementById('unlockBtn').addEventListener('click', tryUnlock);
+    document.getElementById('pinInput').addEventListener('keydown', e => { if (e.key === 'Enter') tryUnlock(); });
 
     document.getElementById('closeProfile').addEventListener('click', () => document.getElementById('profileModal').classList.remove('open'));
     document.getElementById('saveProfile').addEventListener('click', () => {
@@ -465,14 +668,22 @@
       document.getElementById('scanStatus').textContent = `Updated ${savUpdated} savings and added ${loansAdded} loan(s).`;
     });
 
-    document.getElementById('exportBtn').addEventListener('click', () => {
+    function exportBackup() {
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = 'imani-chama.json'; a.click();
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `imani-chama-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
       URL.revokeObjectURL(url);
-    });
+      document.getElementById('backupMsg').textContent = 'Backup downloaded.';
+    }
 
+    document.getElementById('exportBtn').addEventListener('click', exportBackup);
+    document.getElementById('settingsExportBtn').addEventListener('click', exportBackup);
     document.getElementById('importBtn').addEventListener('click', () => document.getElementById('importFile').click());
+    document.getElementById('settingsImportBtn').addEventListener('click', () => document.getElementById('importFile').click());
+
     document.getElementById('importFile').addEventListener('change', e => {
       const file = e.target.files?.[0];
       if (!file) return;
@@ -481,23 +692,31 @@
         try {
           const parsed = JSON.parse(String(reader.result));
           if (parsed && parsed.savings && Array.isArray(parsed.loans)) {
-            data = { profiles: {}, ...parsed };
+            data = { ...data, profiles: {}, ...parsed };
             save(); render();
+            document.getElementById('backupMsg').textContent = 'Backup restored.';
           }
-        } catch (_) {}
+        } catch (_) {
+          document.getElementById('backupMsg').textContent = 'Invalid JSON backup file.';
+        }
       };
       reader.readAsText(file);
     });
 
     render();
+    if (data.pinHash) {
+      let unlocked = false;
+      try { unlocked = sessionStorage.getItem('imani_unlocked') === '1'; } catch (_) {}
+      if (!unlocked) document.getElementById('lock').classList.add('open');
+    }
   </script>
 </body>
 </html>
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Imani Chama</title>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
@@ -505,16 +724,44 @@
       --bg: #0b1220; --panel: #131c2e; --panel-2: #1b2740; --text: #f1f5f9;
       --muted: #94a3b8; --ok: #22c55e; --no: #ef4444; --scan: #f59e0b; --line: #2a3958;
     }
+    :root[data-theme="light"] {
+      --bg: #f6f7f4; --panel: #ffffff; --panel-2: #eef2ee; --text: #1d2420;
+      --muted: #5a655e; --ok: #1f7a4d; --no: #dc2626; --scan: #d97706; --line: #d4dcd4;
+    }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); padding-bottom: 112px; }
-    header { position: sticky; top: 0; z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line); padding: 10px 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    button, input, textarea { font: inherit; color: var(--text); background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: 112px;
+    }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: var(--bg); border-bottom: 1px solid var(--line);
+      padding: 10px 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+    }
+    button, input, textarea, select {
+      font: inherit; color: var(--text); background: var(--panel-2);
+      border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px;
+    }
     button { cursor: pointer; font-weight: 600; touch-action: manipulation; }
+    button.on, .tab.active { background: var(--ok); color: #052e16; border-color: var(--ok); }
     .btn-scan { background: var(--scan); color: #1a1200; border-color: var(--scan); }
-    .tab.active { background: var(--ok); color: #052e16; border-color: var(--ok); }
     main { max-width: 1080px; margin: 12px auto; padding: 0 12px; }
-    .note-bar { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; margin-bottom: 10px; font-size: 0.82rem; color: var(--muted); }
-    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+    .note-bar {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+      padding: 8px 12px; margin-bottom: 10px; font-size: 0.82rem; color: var(--muted);
+    }
+    .card {
+      background: var(--panel); border: 1px solid var(--line);
+      border-radius: 12px; overflow: hidden; margin-bottom: 12px;
+    }
+    .card-pad { padding: 14px; }
+    .card-pad h2 { margin: 0 0 10px; font-size: 1rem; }
+    .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .field label { font-size: 0.78rem; color: var(--muted); }
     .toolbar { display: flex; gap: 8px; flex-wrap: wrap; padding: 10px; border-bottom: 1px solid var(--line); }
     .toolbar input { flex: 1; min-width: 150px; }
     .table-wrap { overflow-x: auto; }
@@ -522,40 +769,73 @@
     th, td { padding: 9px 8px; border-bottom: 1px solid var(--line); text-align: left; }
     th { color: var(--muted); font-size: 0.76rem; }
     .link-name { background: none; border: none; color: #7dd3fc; padding: 0; font-weight: 600; text-align: left; }
+    :root[data-theme="light"] .link-name { color: #0f5c8a; }
     .status-pill { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
     .status-pill.paid { background: rgba(34, 197, 94, 0.2); color: #86efac; border: 1px solid var(--ok); }
     .status-pill.unpaid { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid var(--no); }
     .mini { padding: 6px 9px; font-size: 0.78rem; }
+    .full { width: 100%; margin-top: 6px; }
+    .row-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    .row-btns button { flex: 1; min-width: 90px; }
     .hidden { display: none; }
-    .bottom-strip { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; background: #090f1b; border-top: 1px solid var(--line); padding: 8px 10px; }
+    .bottom-strip {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 25;
+      background: #090f1b; border-top: 1px solid var(--line); padding: 8px 10px;
+    }
+    :root[data-theme="light"] .bottom-strip { background: #e8ede8; }
     .bottom-title { font-size: 0.72rem; color: var(--muted); margin-bottom: 6px; }
     .bottom-grid { display: flex; gap: 6px; overflow-x: auto; }
     .chip-btn { padding: 6px 10px; font-size: 0.78rem; white-space: nowrap; border-radius: 999px; }
-    .modal { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.84); display: none; align-items: center; justify-content: center; padding: 12px; z-index: 40; }
+    .modal {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.84);
+      display: none; align-items: center; justify-content: center; padding: 12px; z-index: 40;
+    }
     .modal.open { display: flex; }
-    .sheet { width: 100%; max-width: 580px; max-height: 90vh; overflow-y: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+    .sheet {
+      width: 100%; max-width: 580px; max-height: 90vh; overflow-y: auto;
+      background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px;
+    }
     .sheet-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
-    .field label { font-size: 0.78rem; color: var(--muted); }
-    .profile-box { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin: 10px 0; font-size: 0.86rem; line-height: 1.5; }
+    .profile-box {
+      background: var(--panel-2); border: 1px solid var(--line);
+      border-radius: 10px; padding: 10px; margin: 10px 0; font-size: 0.86rem; line-height: 1.5;
+    }
     .preview { width: 100%; max-height: 190px; object-fit: contain; border-radius: 8px; margin: 8px 0; background: #070c16; }
     .status { color: var(--muted); font-size: 0.84rem; margin: 8px 0; }
+    #lock {
+      position: fixed; inset: 0; background: var(--bg);
+      display: none; align-items: center; justify-content: center; z-index: 99; padding: 20px;
+    }
+    #lock.open { display: flex; }
+    #lock > div { max-width: 320px; width: 100%; text-align: center; }
+    #lock input { text-align: center; font-size: 22px; letter-spacing: 6px; width: 100%; margin: 12px 0; }
   </style>
 </head>
 <body>
+  <div id="lock">
+    <div>
+      <h2 id="lockTitle" style="margin:0 0 6px">Imani Chama</h2>
+      <div class="status">Enter password to unlock</div>
+      <input id="pinInput" type="password" inputmode="numeric" maxlength="12" autocomplete="off" />
+      <button type="button" class="tab active full" id="unlockBtn">Open</button>
+      <div class="status" id="pinErr"></div>
+    </div>
+  </div>
+
   <header>
     <button type="button" class="btn-scan" id="openScan">Scan Photo</button>
     <button type="button" class="tab active" data-view="loans">Loans</button>
     <button type="button" class="tab" data-view="savings">Savings</button>
     <button type="button" class="tab" data-view="profiles">Profiles</button>
+    <button type="button" class="tab" data-view="settings">Settings</button>
     <button type="button" id="exportBtn">Export</button>
     <button type="button" id="importBtn">Import</button>
     <input type="file" id="importFile" accept=".json" class="hidden" />
   </header>
 
   <main>
-    <div class="note-bar">
-      Book profit notes: 98,000 (page 0026) · 145,000 as at July · 121,000 profit as at Sept. Crossed-out/side-note rows are kept unpaid until confirmed.
+    <div class="note-bar" id="topMeta">
+      Book profit notes: 98,000 (page 0026) · 145,000 as at July · 121,000 profit as at Sept.
     </div>
 
     <section id="view-loans" class="card">
@@ -593,6 +873,50 @@
           <thead><tr><th>#</th><th>Member</th><th>Phone</th><th>Savings</th><th>Borrowed</th><th>Balance</th><th>Action</th></tr></thead>
           <tbody id="profRows"></tbody>
         </table>
+      </div>
+    </section>
+
+    <section id="view-settings" class="hidden">
+      <div class="card card-pad">
+        <h2>Group Details</h2>
+        <div class="field"><label>Chama name</label><input id="cfgName" /></div>
+        <div class="field"><label>Account / Paybill details</label><input id="cfgAcct" placeholder="e.g. Equity Bank · Account 1230181043447" /></div>
+        <div class="field"><label>Usual monthly savings (KES)</label><input id="cfgDefaultSav" type="number" min="0" /></div>
+        <div class="status">Changes save automatically on this phone.</div>
+      </div>
+
+      <div class="card card-pad">
+        <h2>Screen &amp; Display</h2>
+        <div class="row-btns" style="margin-bottom:10px">
+          <button type="button" data-theme-choice="dark" id="thDark">Dark</button>
+          <button type="button" data-theme-choice="light" id="thLight">Light</button>
+          <button type="button" data-theme-choice="auto" id="thAuto">Auto</button>
+        </div>
+        <div class="field">
+          <label>Brightness (<span id="brVal">100</span>%)</label>
+          <input id="cfgBrightness" type="range" min="50" max="100" value="100" />
+        </div>
+        <div class="status">Tip: in Chrome, tap the three dots menu, then Add to Home screen.</div>
+      </div>
+
+      <div class="card card-pad">
+        <h2>Password &amp; Lock</h2>
+        <div class="field"><label>Current password</label><input id="pinOld" type="password" inputmode="numeric" /></div>
+        <div class="field"><label>New password (min 4 characters)</label><input id="pinNew" type="password" inputmode="numeric" /></div>
+        <div class="row-btns">
+          <button type="button" class="tab active" id="savePinBtn">Change password</button>
+          <button type="button" id="lockNowBtn">Lock now</button>
+        </div>
+        <div class="status" id="pinMsg"></div>
+      </div>
+
+      <div class="card card-pad">
+        <h2>Backup &amp; Restore</h2>
+        <div class="row-btns">
+          <button type="button" id="settingsExportBtn">Download backup (.json)</button>
+          <button type="button" id="settingsImportBtn">Choose backup file</button>
+        </div>
+        <div class="status" id="backupMsg">Local storage active. Export regularly before clearing browser data.</div>
       </div>
     </section>
   </main>
@@ -634,7 +958,8 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'imani_chama_v9_checked';
+    const STORAGE_KEY = 'imani_chama_v10_settings';
+    const UI_KEY = 'imani_chama_ui_v1';
 
     const SEED_SAVINGS = [
       ['Isaac Mbuthia', true], ['Machiri', true], ['Shobel', true], ['Kabola', true],
@@ -704,21 +1029,46 @@
     ];
 
     let data = {
+      name: 'Imani Chama',
+      acct: 'Equity Bank · Account 1230181043447 · Imani Self Help Group',
+      defaultSavings: 0,
+      pinHash: '',
       savings: Object.fromEntries(SEED_SAVINGS),
       profiles: { Shobel: { phone: '', notes: 'B/F 2000 on ledger' } },
       loans: SEED_LOANS.map(x => ({ ...x }))
     };
 
+    let ui = { theme: 'dark', brightness: 100 };
+
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
       if (saved && saved.savings && Array.isArray(saved.loans)) {
-        data = { profiles: {}, ...saved };
+        data = { ...data, profiles: {}, ...saved };
       }
+      const savedUi = JSON.parse(localStorage.getItem(UI_KEY) || 'null');
+      if (savedUi) ui = { ...ui, ...savedUi };
     } catch (_) {}
 
     const save = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (_) {} };
+    const saveUi = () => { try { localStorage.setItem(UI_KEY, JSON.stringify(ui)); } catch (_) {} };
     const fmt = n => Number(n || 0).toLocaleString('en-KE');
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+    function applyUi() {
+      const root = document.documentElement;
+      if (ui.theme === 'auto') root.removeAttribute('data-theme');
+      else root.setAttribute('data-theme', ui.theme);
+      const main = document.querySelector('main');
+      if (main) main.style.filter = ui.brightness < 100 ? `brightness(${ui.brightness}%)` : '';
+      ['dark', 'light', 'auto'].forEach(t => {
+        const el = document.querySelector(`[data-theme-choice="${t}"]`);
+        if (el) el.classList.toggle('on', ui.theme === t);
+      });
+      const br = document.getElementById('cfgBrightness');
+      const brVal = document.getElementById('brVal');
+      if (br) br.value = String(ui.brightness);
+      if (brVal) brVal.textContent = String(ui.brightness);
+    }
 
     function addDays(dateStr, days) {
       const d = new Date(dateStr || new Date().toISOString().slice(0, 10));
@@ -761,7 +1111,20 @@
       document.getElementById('profileModal').classList.add('open');
     }
 
+    function syncSettingsInputs() {
+      document.title = data.name || 'Imani Chama';
+      document.getElementById('lockTitle').textContent = data.name || 'Imani Chama';
+      document.getElementById('topMeta').textContent =
+        `${data.name || 'Imani Chama'}${data.acct ? ' · ' + data.acct : ''} · Profit notes: 98,000 (0026), 145,000 (July), 121,000 (Sept).`;
+      document.getElementById('cfgName').value = data.name || 'Imani Chama';
+      document.getElementById('cfgAcct').value = data.acct || '';
+      document.getElementById('cfgDefaultSav').value = data.defaultSavings || '';
+    }
+
     function render() {
+      syncSettingsInputs();
+      applyUi();
+
       const lq = (document.getElementById('loanSearch').value || '').toLowerCase().trim();
       const rows = data.loans.filter(l => !lq || l.member.toLowerCase().includes(lq) || (l.note || '').toLowerCase().includes(lq));
       document.getElementById('loanRows').innerHTML = rows.map(l => {
@@ -817,11 +1180,11 @@
       ).join('');
     }
 
-    document.querySelectorAll('.tab').forEach(btn => {
+    document.querySelectorAll('.tab[data-view]').forEach(btn => {
       btn.addEventListener('click', () => {
         const view = btn.dataset.view;
-        document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b === btn));
-        ['loans', 'savings', 'profiles'].forEach(v =>
+        document.querySelectorAll('.tab[data-view]').forEach(b => b.classList.toggle('active', b === btn));
+        ['loans', 'savings', 'profiles', 'settings'].forEach(v =>
           document.getElementById('view-' + v).classList.toggle('hidden', v !== view)
         );
       });
@@ -830,7 +1193,66 @@
     document.addEventListener('click', e => {
       const prof = e.target.closest('[data-prof]');
       if (prof) openProfile(prof.dataset.prof);
+      const th = e.target.closest('[data-theme-choice]');
+      if (th) { ui.theme = th.dataset.themeChoice; saveUi(); applyUi(); }
     });
+
+    document.getElementById('cfgBrightness').addEventListener('input', e => {
+      ui.brightness = Number(e.target.value || 100);
+      saveUi(); applyUi();
+    });
+
+    ['cfgName', 'cfgAcct', 'cfgDefaultSav'].forEach(id => {
+      document.getElementById(id).addEventListener('change', () => {
+        data.name = document.getElementById('cfgName').value.trim() || 'Imani Chama';
+        data.acct = document.getElementById('cfgAcct').value.trim();
+        data.defaultSavings = Number(document.getElementById('cfgDefaultSav').value || 0);
+        save(); syncSettingsInputs();
+      });
+    });
+
+    document.getElementById('savePinBtn').addEventListener('click', () => {
+      const oldVal = document.getElementById('pinOld').value;
+      const newVal = document.getElementById('pinNew').value;
+      const msg = document.getElementById('pinMsg');
+      if (data.pinHash && btoa(oldVal) !== data.pinHash) {
+        msg.textContent = 'Current password is wrong.';
+        return;
+      }
+      if (newVal.length < 4) {
+        msg.textContent = 'New password must be at least 4 characters.';
+        return;
+      }
+      data.pinHash = btoa(newVal);
+      save();
+      document.getElementById('pinOld').value = '';
+      document.getElementById('pinNew').value = '';
+      msg.textContent = 'Password saved.';
+    });
+
+    document.getElementById('lockNowBtn').addEventListener('click', () => {
+      if (!data.pinHash) {
+        document.getElementById('pinMsg').textContent = 'Set a new password first before locking.';
+        return;
+      }
+      try { sessionStorage.removeItem('imani_unlocked'); } catch (_) {}
+      document.getElementById('lock').classList.add('open');
+    });
+
+    function tryUnlock() {
+      const inp = document.getElementById('pinInput');
+      if (!data.pinHash || btoa(inp.value) === data.pinHash) {
+        document.getElementById('lock').classList.remove('open');
+        document.getElementById('pinErr').textContent = '';
+        inp.value = '';
+        try { sessionStorage.setItem('imani_unlocked', '1'); } catch (_) {}
+      } else {
+        document.getElementById('pinErr').textContent = 'Wrong password.';
+        inp.value = '';
+      }
+    }
+    document.getElementById('unlockBtn').addEventListener('click', tryUnlock);
+    document.getElementById('pinInput').addEventListener('keydown', e => { if (e.key === 'Enter') tryUnlock(); });
 
     document.getElementById('closeProfile').addEventListener('click', () => document.getElementById('profileModal').classList.remove('open'));
     document.getElementById('saveProfile').addEventListener('click', () => {
@@ -960,14 +1382,22 @@
       document.getElementById('scanStatus').textContent = `Updated ${savUpdated} savings and added ${loansAdded} loan(s).`;
     });
 
-    document.getElementById('exportBtn').addEventListener('click', () => {
+    function exportBackup() {
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = 'imani-chama.json'; a.click();
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `imani-chama-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
       URL.revokeObjectURL(url);
-    });
+      document.getElementById('backupMsg').textContent = 'Backup downloaded.';
+    }
 
+    document.getElementById('exportBtn').addEventListener('click', exportBackup);
+    document.getElementById('settingsExportBtn').addEventListener('click', exportBackup);
     document.getElementById('importBtn').addEventListener('click', () => document.getElementById('importFile').click());
+    document.getElementById('settingsImportBtn').addEventListener('click', () => document.getElementById('importFile').click());
+
     document.getElementById('importFile').addEventListener('change', e => {
       const file = e.target.files?.[0];
       if (!file) return;
@@ -976,15 +1406,23 @@
         try {
           const parsed = JSON.parse(String(reader.result));
           if (parsed && parsed.savings && Array.isArray(parsed.loans)) {
-            data = { profiles: {}, ...parsed };
+            data = { ...data, profiles: {}, ...parsed };
             save(); render();
+            document.getElementById('backupMsg').textContent = 'Backup restored.';
           }
-        } catch (_) {}
+        } catch (_) {
+          document.getElementById('backupMsg').textContent = 'Invalid JSON backup file.';
+        }
       };
       reader.readAsText(file);
     });
 
     render();
+    if (data.pinHash) {
+      let unlocked = false;
+      try { unlocked = sessionStorage.getItem('imani_unlocked') === '1'; } catch (_) {}
+      if (!unlocked) document.getElementById('lock').classList.add('open');
+    }
   </script>
 </body>
 </html>
