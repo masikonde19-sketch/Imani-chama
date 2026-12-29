@@ -1,5 +1,35 @@
 <!DOCTYPE html>
-<html <script>
+<html <script><script>
+(function(){
+ var L=document.getElementById("lock");
+ var P=document.getElementById("pin");
+ var E=document.getElementById("perr");
+ var B=document.getElementById("unlock");
+ if(!L||!P||!B)return;
+ function enc(v){
+  try{return btoa(String(v||""))}catch(e){return ""}
+ }
+ function ok(){
+  L.style.display="none";
+  try{sessionStorage.setItem("chama_ok","1")}catch(e){}
+ }
+ try{if(sessionStorage.getItem("chama_ok")==="1"){ok();return}}catch(e){}
+ function tryPin(){
+  var expected=(typeof S!=="undefined"&&S&&S.pin)?S.pin:"MTEwMQ==";
+  if(enc(P.value)===expected){
+   if(E)E.textContent="";
+   ok();
+  }else{
+   if(E)E.textContent="Wrong password (default is 1101)";
+   P.value="";
+   P.focus();
+  }
+ }
+ B.addEventListener("click",tryPin);
+ P.addEventListener("keydown",function(e){if(e.key==="Enter")tryPin()});
+})();
+</script>
+
 (function(){
  var L=document.getElementById("lock");
  var P=document.getElementById("pin");
